@@ -1,0 +1,23 @@
+{
+  "name": "Nebula Drift Omega Dark",
+  "background": "#0c1a1e",
+  "foreground": "#eedcb8",
+  "cursorColor": "#eedcb8",
+  "selectionBackground": "#416f80",
+  "black": "#0c1a1e",
+  "red": "#d37161",
+  "green": "#5aaa88",
+  "yellow": "#d48820",
+  "blue": "#4898a8",
+  "magenta": "#ca7040",
+  "cyan": "#6ab8c8",
+  "white": "#eedcb8",
+  "brightBlack": "#786f61",
+  "brightRed": "#e07868",
+  "brightGreen": "#48977d",
+  "brightYellow": "#e8a838",
+  "brightBlue": "#a8c8e0",
+  "brightMagenta": "#d07848",
+  "brightCyan": "#4ec4a8",
+  "brightWhite": "#f2e8d0"
+}

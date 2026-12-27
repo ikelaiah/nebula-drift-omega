@@ -589,6 +589,108 @@ endif
   call s:hi("GitGutterDelete",       s:rose0,   s:bg0, "NONE")
   call s:hi("GitGutterChangeDelete", s:sienna1, s:bg0, "NONE")
 
+
+  " Floating windows and completion menus
+  call s:hi("FloatBorder", s:teal1, s:bg2, "NONE")
+  call s:hi("FloatTitle", s:amber1, s:bg2, "bold")
+  highlight! link FloatFooter FloatBorder
+  highlight! link PmenuKind NebulaType
+  highlight! link PmenuKindSel PmenuSel
+  highlight! link PmenuExtra Comment
+  highlight! link PmenuExtraSel PmenuSel
+  call s:hi("PmenuMatch", s:amber1, s:bg2, "bold")
+  highlight! link PmenuMatchSel PmenuSel
+
+  " Signify
+  highlight! link SignifySignAdd Added
+  highlight! link SignifySignChange Changed
+  highlight! link SignifySignDelete Removed
+  highlight! link SignifySignDeleteFirstLine Removed
+  highlight! link SignifySignChangeDelete Changed
+  highlight! link SignifyLineAdd DiffAdd
+  highlight! link SignifyLineChange DiffChange
+  highlight! link SignifyLineDelete DiffDelete
+  highlight! link SignifyLineDeleteFirstLine DiffDelete
+  highlight! link SignifyLineChangeDelete DiffChange
+
+  " File explorers
+  for s:tree in ['NeoTree', 'NvimTree']
+    for [s:suffix, s:target] in items({
+          \ 'Normal': 'Normal', 'NormalNC': 'NormalNC', 'WinSeparator': 'WinSeparator',
+          \ 'CursorLine': 'CursorLine', 'GitUntracked': 'Added', 'GitDeleted': 'Removed',
+          \ 'GitIgnored': 'Comment', 'GitRenamed': 'Changed', 'GitConflict': 'DiagnosticError'})
+      execute 'highlight! link ' . s:tree . s:suffix . ' ' . s:target
+    endfor
+  endfor
+  highlight! link NeoTreeDirectoryName Directory
+  highlight! link NeoTreeDirectoryIcon Directory
+  highlight! link NeoTreeRootName Title
+  highlight! link NeoTreeGitAdded Added
+  highlight! link NeoTreeGitModified Changed
+  highlight! link NeoTreeFileNameOpened NebulaFunction
+  highlight! link NeoTreeIndentMarker Comment
+  highlight! link NeoTreeFloatBorder FloatBorder
+  highlight! link NeoTreeSymbolicLink Underlined
+  highlight! link NvimTreeFolderName Directory
+  highlight! link NvimTreeFolderIcon Directory
+  highlight! link NvimTreeOpenedFolderName NebulaFunction
+  highlight! link NvimTreeRootFolder Title
+  highlight! link NvimTreeGitNew Added
+  highlight! link NvimTreeGitNewIcon Added
+  highlight! link NvimTreeGitDirtyIcon Changed
+  highlight! link NvimTreeGitStagedIcon Added
+  highlight! link NvimTreeGitMergeIcon DiagnosticError
+  highlight! link NvimTreeGitIgnoredIcon Comment
+  highlight! link NvimTreeGitDeletedIcon Removed
+  highlight! link NvimTreeGitRenamedIcon Changed
+  highlight! link NvimTreeGitDirty Changed
+  highlight! link NvimTreeGitStaged Added
+  highlight! link NvimTreeGitMerge DiagnosticError
+  highlight! link NvimTreeIndentMarker Comment
+  highlight! link NvimTreeSymlink Underlined
+
+  " which-key
+  highlight! link WhichKeyNormal NormalFloat
+  highlight! link WhichKeyBorder FloatBorder
+  highlight! link WhichKeyTitle FloatTitle
+  highlight! link WhichKey Keyword
+  highlight! link WhichKeyGroup NebulaFunction
+  highlight! link WhichKeyDesc NebulaVariable
+  highlight! link WhichKeySeparator Comment
+  highlight! link WhichKeyValue NebulaString
+
+  " nvim-cmp and blink.cmp
+  call s:hi("CmpItemAbbr", s:fg0, "NONE", "NONE")
+  call s:hi("CmpItemAbbrDeprecated", s:fg2, "NONE", "strikethrough")
+  call s:hi("CmpItemAbbrMatch", s:amber1, "NONE", "bold")
+  highlight! link CmpItemAbbrMatchFuzzy CmpItemAbbrMatch
+  highlight! link CmpItemMenu Comment
+  highlight! link CmpItemKind NebulaType
+  highlight! link BlinkCmpMenu Pmenu
+  highlight! link BlinkCmpMenuBorder FloatBorder
+  highlight! link BlinkCmpMenuSelection PmenuSel
+  highlight! link BlinkCmpLabel CmpItemAbbr
+  highlight! link BlinkCmpLabelMatch CmpItemAbbrMatch
+  highlight! link BlinkCmpLabelDeprecated CmpItemAbbrDeprecated
+  highlight! link BlinkCmpLabelDetail Comment
+  highlight! link BlinkCmpLabelDescription Comment
+  highlight! link BlinkCmpKind CmpItemKind
+  highlight! link BlinkCmpSource Comment
+  highlight! link BlinkCmpGhostText Comment
+  highlight! link BlinkCmpDoc NormalFloat
+  highlight! link BlinkCmpDocBorder FloatBorder
+  highlight! link BlinkCmpSignatureHelp NormalFloat
+  highlight! link BlinkCmpSignatureHelpBorder FloatBorder
+  for [s:kind, s:target] in items({
+        \ 'Function': 'NebulaFunction', 'Method': 'NebulaFunction', 'Constructor': 'NebulaFunction',
+        \ 'Variable': 'NebulaVariable', 'Field': 'NebulaMember', 'Property': 'NebulaMember',
+        \ 'Class': 'NebulaType', 'Interface': 'NebulaType', 'Struct': 'NebulaType',
+        \ 'Keyword': 'Keyword', 'Constant': 'NebulaConstant', 'Snippet': 'Special',
+        \ 'File': 'Directory', 'Folder': 'Directory', 'Operator': 'NebulaOperator'})
+    execute 'highlight! link CmpItemKind' . s:kind . ' ' . s:target
+    execute 'highlight! link BlinkCmpKind' . s:kind . ' ' . s:target
+  endfor
+
   " ── Telescope ───────────────────────────────────────────────
   call s:hi("TelescopeNormal",        s:fg0,    s:bg1,  "NONE")
   call s:hi("TelescopeBorder",        s:jade1,  s:bg1,  "NONE")
@@ -1161,6 +1263,14 @@ endif
   call s:hi("mysqlSpecial",       s:sienna1, "NONE", "NONE")
   highlight! link mysqlFunction NebulaFunction
   " PostgreSQL
+  highlight! link pgsqlKeyword sqlKeyword
+  highlight! link pgsqlStatement sqlStatement
+  highlight! link pgsqlType sqlType
+  highlight! link pgsqlFunction sqlFunction
+  highlight! link pgsqlString sqlString
+  highlight! link pgsqlNumber sqlNumber
+  highlight! link pgsqlComment sqlComment
+  highlight! link pgsqlOperator sqlOperator
   call s:hi("plpgsqlKeyword",     s:amber1,  "NONE", "bold")
   highlight! link plpgsqlType NebulaType
   highlight! link plpgsqlVariable NebulaVariable

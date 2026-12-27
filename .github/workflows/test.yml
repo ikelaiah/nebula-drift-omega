@@ -11,11 +11,13 @@ jobs:
       - name: Install editors
         run: |
           sudo apt-get update
-          sudo apt-get install -y vim neovim
+          sudo apt-get install -y vim-gtk3 neovim xvfb xauth
       - name: Check palette contrast
         run: python3 tests/contrast.py
       - name: Test Vim
         run: vim -Nu NONE -n -i NONE -es -V1 -S tests/smoke.vim
+      - name: Test GVim on a virtual display
+        run: timeout 60 xvfb-run -a gvim -f -Nu NONE -U NONE -n -i NONE -c 'set nomore shortmess+=F' -c "if !has('gui_running') | cquit | endif" -S tests/smoke.vim
       - name: Test Neovim
         run: nvim --headless -u NONE -n -i NONE -S tests/smoke.vim
       - name: Install pinned Neovim with bundled parsers
@@ -27,7 +29,7 @@ jobs:
           echo "$RUNNER_TEMP/nvim-linux-x86_64/bin" >> "$GITHUB_PATH"
       - name: Check syntax, Tree-sitter and LSP tokens
         run: nvim --headless -u NONE -n -i NONE -l tests/tokens.lua
-      - name: Check Kitty and Alacritty palettes
+      - name: Check all four terminal presets
         run: nvim --headless -u NONE -i NONE -l tests/terminal.lua
       - uses: actions/checkout@v4
         with:
@@ -48,3 +50,7 @@ jobs:
         run: |
           nvim --headless -u NONE -i NONE -l tests/plugins.lua
           nvim --headless -u NONE -i NONE -l tests/screenshots.lua
+      - name: Verify explorer, completion, navigation and status plugins
+        env:
+          OMEGA_PLUGINS: ${{ runner.temp }}/omega-plugins
+        run: sh tests/ecosystem.sh

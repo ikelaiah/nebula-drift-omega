@@ -59,9 +59,9 @@ Both palettes show the same [Python sample](samples/python.py#L10-L32) in Neovim
 
 ## Requirements
 
-Use modern Vim or Neovim with a GUI or a true-colour terminal. Terminal users
+Use Vim, GVim or Neovim with a GUI or a true-colour terminal. Terminal users
 must enable `termguicolors`. The theme has no 256-colour fallback.
-Tested locally with Vim 9.1 and Neovim 0.11.5.
+Tested with Vim 9.1, GVim 9.1 and Neovim 0.11.5.
 
 ## Installation
 
@@ -81,7 +81,13 @@ colorscheme nebula-drift-omega
 ### [Packer.nvim](https://github.com/wbthomason/packer.nvim)
 
 ```lua
-use 'ikelaiah/nebula-drift-omega'
+use {
+  'ikelaiah/nebula-drift-omega',
+  config = function()
+    vim.opt.termguicolors = true
+    vim.cmd.colorscheme('nebula-drift-omega')
+  end,
+}
 ```
 
 ### [Lazy.nvim](https://github.com/folke/lazy.nvim)
@@ -99,6 +105,12 @@ use 'ikelaiah/nebula-drift-omega'
 ```
 
 ### Manual
+
+For Neovim, use `~/.config/nvim/colors/` on Linux or macOS, or
+`%LOCALAPPDATA%\nvim\colors\` on Windows. For Lualine, also copy
+`lua/lualine/themes/nebula-drift-omega.lua` to the same relative path under
+your Neovim configuration directory.
+
 
 Copy `colors/nebula-drift-omega.vim` into your `~/.vim/colors/` directory (or
 `~\vimfiles\colors\` on Windows) and add to your `.vimrc`:
@@ -146,13 +158,14 @@ the scheme to remove them. Switching themes also removes the matches.
 
 ## Terminal palettes
 
-The presets match the foreground, background, selection, cursor and 16 ANSI slots
-used by the theme. Install the preset that matches your editor background.
+The presets include the theme foreground, background, selection background, cursor and 16 ANSI slots. Install the preset that matches your editor background.
 
 | Terminal | The Omega Void | The Stellar Dawn |
 |---|---|---|
 | Kitty | [Dark](terminal/kitty/omega-dark.conf) | [Light](terminal/kitty/omega-light.conf) |
 | Alacritty | [Dark](terminal/alacritty/omega-dark.toml) | [Light](terminal/alacritty/omega-light.toml) |
+| Git Bash (Mintty) | [Dark](terminal/mintty/omega-dark.minttyrc) | [Light](terminal/mintty/omega-light.minttyrc) |
+| Windows Terminal | [Dark](terminal/windows-terminal/omega-dark.json) | [Light](terminal/windows-terminal/omega-light.json) |
 
 For Kitty, save the file beside `kitty.conf` and add `include omega-dark.conf`.
 For Alacritty 0.14+, save the file in `~/.config/alacritty/` and add it to the
@@ -166,15 +179,48 @@ import = ["~/.config/alacritty/omega-dark.toml"]
 Use the corresponding `omega-light` filename for The Stellar Dawn. Reload your
 terminal configuration after changing presets.
 
-## Features
+### Git Bash and Windows Terminal
 
-- Full syntax highlighting coverage for all standard Vim groups
-- Highlights for GitGutter, Gitsigns, mini.diff and mini.statusline
-- Diff colours
-- Spell-check highlighting
-- Diagnostic highlights (including undercurls)
-- Plugin highlights for Fugitive, CoC, fzf, vim-indent-guides, and vim-illuminate
-- Neovim terminal colour palette (`g:terminal_color_*`)
+**Mintty** — Download the chosen preset. In Git Bash, run
+`mintty -c ~/Downloads/omega-dark.minttyrc` to try it in a new window.
+To keep the palette, merge the colour entries into `~/.minttyrc`, preserving
+your other settings. Use the light filename for The Stellar Dawn.
+
+**Windows Terminal** — Open Settings → Open JSON file. Add the downloaded
+JSON object to the top-level `schemes` array, keeping any existing schemes.
+Select **Nebula Drift Omega Dark** or **Nebula Drift Omega Light** in your
+profile's Appearance settings. If you run Git Bash inside Windows Terminal,
+use this preset.
+
+## Integrations
+
+Both palettes cover the following integrations. Install only the plugins you use.
+
+| Area | Support |
+|---|---|
+| Editors | Vim, GVim, Neovim |
+| Plugin managers | vim-plug, lazy.nvim, Packer.nvim |
+| Search and navigation | Telescope.nvim, which-key.nvim |
+| File explorers | Neo-tree.nvim, nvim-tree.lua |
+| Completion | nvim-cmp, blink.cmp, native completion menus |
+| Status lines | Lualine.nvim, mini.statusline |
+| Version control | Gitsigns.nvim, Vim-GitGutter, Vim-Signify, mini.diff, Fugitive |
+| Language tooling | Tree-sitter, LSP semantic tokens, diagnostics, virtual text, CoC |
+| Editor UI | Floating windows, diff highlighting, spelling, search, visual selections, tab lines and window separators |
+
+The theme also includes highlights for fzf, vim-indent-guides and vim-illuminate.
+Neovim uses the active palette for new terminal buffers.
+
+### Lualine.nvim
+
+Load Omega first. Add this theme to your existing Lualine options or use the
+following configuration. Lualine reloads the colours when you switch palettes.
+
+```lua
+require('lualine').setup({
+  options = { theme = 'nebula-drift-omega' },
+})
+```
 
 ### Language Support
 
@@ -182,8 +228,8 @@ Dedicated, language-specific highlight groups for:
 
 | Language | Language | Language |
 |---|---|---|
-| SQL | Python | JavaScript |
-| TypeScript | PHP | HTML |
+| SQL (DB2, MySQL, PostgreSQL) | Python | JavaScript |
+| TypeScript | PHP | HTML / HTML5 |
 | CSS | SCSS / SASS | C |
 | C++ | Java | Rust |
 | Go | Bash / Shell | PowerShell |
@@ -192,7 +238,7 @@ Dedicated, language-specific highlight groups for:
 | Lua | INI / config | Markdown |
 | Vim script |  |  |
 
-All other languages fall back gracefully to the universal highlight groups.
+HTML5 uses HTML syntax groups. SQL dialect coverage depends on the syntax file you load. Other languages use the standard highlight groups.
 
 Neovim uses Tree-sitter captures and LSP semantic token types when available.
 Your parser or language server determines which identifiers it classifies.
@@ -237,6 +283,13 @@ checks compare Neovim's text grid, style map and resolved highlight colours
 against [both reference screens](tests/screenshots). This avoids font and
 antialiasing differences. For an intentional change, prefix the relevant
 command with `UPDATE_SCREENSHOTS=1` or `UPDATE_TERMINAL=1` and review the diff.
+
+To test the other integrations, run
+`OMEGA_PLUGINS="$(mktemp -d)" sh tests/ecosystem.sh`. This downloads the
+[locked plugin revisions](tests/ecosystem.lock) into a temporary directory,
+loads them in Neovim and verifies highlight groups while switching palettes.
+Terminal checks validate preset contents against the editor colours. They
+do not launch the terminal emulators.
 
 ## Inspiration
 

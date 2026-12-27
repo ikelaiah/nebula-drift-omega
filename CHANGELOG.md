@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.0
+
+- Add dark and light [Git Bash (Mintty) and Windows Terminal presets](https://github.com/ikelaiah/nebula-drift-omega/tree/v1.3.0/terminal) alongside Kitty and Alacritty.
+- Add a Lualine theme that follows palette changes, plus highlights for Neo-tree, nvim-tree, which-key, nvim-cmp, blink.cmp and Signify.
+- Extend floating window, native completion and PostgreSQL highlighting.
+- Test GVim on a virtual display and check plugin colours against pinned versions. Windows presets are checked against the palette without running the Windows applications.
+
+For Lualine, install the full plugin and set `options.theme` to `'nebula-drift-omega'` after loading the colourscheme.
+
 ## 1.2.0
 
 - Add matching dark and light [Kitty and Alacritty presets](https://github.com/ikelaiah/nebula-drift-omega/tree/v1.2.0/terminal) with 16 ANSI slots, selection and cursor colours.
