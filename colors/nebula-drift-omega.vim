@@ -95,6 +95,7 @@ endfunction
 
 if s:light
   " The Stellar Dawn
+  let s:selection = "#416f80"
   let s:bg0     = "#fff8eb"
   let s:bg1     = "#f5eddf"
   let s:bg2     = "#eee4d2"
@@ -121,6 +122,7 @@ if s:light
   let s:gold0   = "#865200"
 else
   " The Omega Void
+  let s:selection = "#416f80"
   let s:bg0     = "#0c1a1e"
   let s:bg1     = "#112228"
   let s:bg2     = "#162c32"
@@ -161,15 +163,15 @@ endif
   call s:hi("SignColumn",    s:fg3,     s:bg0,    "NONE")
   call s:hi("ColorColumn",   "NONE",    s:bg2,    "NONE")
   call s:hi("FoldColumn",    s:fg3,     s:bg0,    "NONE")
-  call s:hi("Folded",        s:fg2,     s:bg2,    "italic")
+  call s:hi("Folded",        s:fg1,     s:bg2,    "italic")
   call s:hi("VertSplit",     s:bg4,     "NONE",   "NONE")
   call s:hi("WinSeparator",  s:bg4,     "NONE",   "NONE")
   call s:hi("EndOfBuffer",   s:bg3,     "NONE",   "NONE")
   call s:hi("Conceal",       s:fg3,     "NONE",   "NONE")
 
   " ── Selection & Search ─────────────────────────────────────
-  call s:hi("Visual",        "NONE",    s:bg3,    "NONE")
-  call s:hi("VisualNOS",     "NONE",    s:bg3,    "NONE")
+  call s:hi("Visual",        "#fff8eb", s:selection,    "NONE")
+  call s:hi("VisualNOS",     "#fff8eb", s:selection,    "NONE")
   call s:hi("Search",        s:bg0,     s:amber1, "bold")
   call s:hi("IncSearch",     s:bg0,     s:teal1,  "bold")
   call s:hi("CurSearch",     s:bg0,     s:rose1,  "bold")
@@ -178,8 +180,8 @@ endif
 
   " ── Status Bar & UI ────────────────────────────────────────
   call s:hi("StatusLine",    s:fg0,     s:bg3,    "NONE")
-  call s:hi("StatusLineNC",  s:fg2,     s:bg2,    "NONE")
-  call s:hi("TabLine",       s:fg2,     s:bg2,    "NONE")
+  call s:hi("StatusLineNC",  s:fg1,     s:bg2,    "NONE")
+  call s:hi("TabLine",       s:fg1,     s:bg2,    "NONE")
   call s:hi("TabLineFill",   "NONE",    s:bg1,    "NONE")
   call s:hi("TabLineSel",    s:fg0,     s:bg0,    "bold")
   call s:hi("WildMenu",      s:bg0,     s:amber0, "bold")
@@ -1294,11 +1296,19 @@ augroup nebula_drift_omega_heuristics
   autocmd! Syntax
   autocmd! ColorSchemePre
   if get(g:, 'nebula_drift_omega_heuristic_syntax', 0)
+    autocmd BufEnter * if !exists("b:nebula_heuristics") | call s:apply_nebula_heuristics() | endif
     autocmd Syntax c,cpp,java,javascript,typescript call s:apply_nebula_heuristics()
     autocmd ColorSchemePre * call s:stop_heuristics()
   endif
 augroup END
-call s:apply_nebula_heuristics()
+" A palette reload clears matches in every split. Restore all visible buffers.
+if get(g:, 'nebula_drift_omega_heuristic_syntax', 0)
+  for s:win in getwininfo()
+    if !getbufvar(s:win.bufnr, 'nebula_heuristics', 0)
+      call win_execute(s:win.winid, 'call ' . expand('<SID>') . 'apply_nebula_heuristics()')
+    endif
+  endfor
+endif
 
 " Neovim terminal colours follow the active palette.
 if has('nvim')

@@ -59,6 +59,17 @@ try
   setfiletype c
   call setline(1, 'if (x) {}')
   call assert_equal('NebulaHeuristicKeywordGuard', s:group(1))
+  for style in ['light', 'dark']
+    let g:nebula_drift_omega_style = style
+    colorscheme nebula-drift-omega
+    call assert_equal('NebulaHeuristicKeywordGuard', s:group(1))
+    wincmd p
+    call assert_equal('NebulaHeuristicVar', s:group(1))
+    wincmd p
+  endfor
+  execute 'sbuffer ' . hidden_buf
+  call assert_equal('NebulaHeuristicKeywordGuard', s:group(1))
+  close
   colorscheme default
   call assert_notmatch('^Nebula', s:group(1))
   close

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1
+
+- Preserve optional syntax matches in splits and hidden buffers when switching palettes.
+- Make selections easier to distinguish in both palettes and improve folded text, tab and inactive status line contrast.
+- Exercise multi-window reloads and check secondary interface colours in CI.
+
 ## 1.0.0
 
 The first stable release includes two palettes for Vim and Neovim. The Omega Void
