@@ -8,35 +8,41 @@ blue-white stellar highlights — all at your fingertips.
 
 ---
 
-## Screenshot
+## Screenshots (original dark palette)
 
 ![Nebula Drift: Omega screenshot 01](assets/screenshot_01.png)
 ![Nebula Drift: Omega screenshot 02](assets/screenshot_02.png)
 
 ---
 
-## Palette
+## Dark palette
 
 | Name             | Hex       | Used For                          |
 |------------------|-----------|-----------------------------------|
 | Omega Void       | `#0C1A1E` | Background                        |
 | Warm Starlight   | `#EEDCB8` | Primary text                      |
 | Blue-White Star  | `#A8C8E0` | Variables, identifiers            |
-| Comment Smoke    | `#7A7060` | Comments                          |
+| Comment Smoke    | `#958875` | Comments                          |
 | Corona Amber     | `#E8A838` | Keywords, statements              |
 | Pillar Amber     | `#D48820` | Labels, secondary keywords        |
 | Jade Gas         | `#5AAA88` | Strings                           |
-| Deep Jade        | `#3E8870` | Types, classes                    |
+| Deep Jade        | `#48977D` | Types, classes                    |
 | Bright Teal Star | `#6AB8C8` | Functions, methods                |
 | Nebula Ice       | `#4898A8` | Includes, links, directories      |
-| Burnt Sienna     | `#B86030` | Operators                         |
+| Burnt Sienna     | `#CA7040` | Operators                         |
 | Copper Flame     | `#D07848` | Special chars, macros, decorators |
-| Olive Haze       | `#788840` | Constants, numbers                |
+| Olive Haze       | `#82934B` | Constants, numbers                |
 | Bright Olive     | `#909858` | Booleans                          |
-| Rose Ember       | `#C86858` | Errors                            |
+| Rose Ember       | `#D37161` | Errors                            |
 | Warning Gold     | `#C89840` | Warnings                          |
 
 ---
+
+## Requirements
+
+Use modern Vim or Neovim with a GUI or a true-colour terminal. Terminal users
+must enable `termguicolors`. The theme has no 256-colour fallback.
+Tested locally with Vim 9.1 and Neovim 0.11.5.
 
 ## Installation
 
@@ -49,6 +55,7 @@ Plug 'ikelaiah/nebula-drift-omega'
 Then in your `.vimrc`:
 
 ```vim
+set termguicolors
 colorscheme nebula-drift-omega
 ```
 
@@ -61,7 +68,15 @@ use 'ikelaiah/nebula-drift-omega'
 ### [Lazy.nvim](https://github.com/folke/lazy.nvim)
 
 ```lua
-{ 'ikelaiah/nebula-drift-omega' }
+{
+  'ikelaiah/nebula-drift-omega',
+  lazy = false,
+  priority = 1000,
+  config = function()
+    vim.opt.termguicolors = true
+    vim.cmd.colorscheme('nebula-drift-omega')
+  end,
+}
 ```
 
 ### Manual
@@ -70,27 +85,37 @@ Copy `colors/nebula-drift-omega.vim` into your `~/.vim/colors/` directory (or
 `~\vimfiles\colors\` on Windows) and add to your `.vimrc`:
 
 ```vim
+set termguicolors
 colorscheme nebula-drift-omega
 ```
 
 ---
 
-## Requirements
+## Configuration
 
-- Vim 7.0+ or Neovim
-- A terminal with 256-colour support (for best results, a true-colour terminal with `set termguicolors`)
-
-For the richest rendering of the nebula's hues, add this to your `.vimrc`:
+**The Omega Void** is the default dark palette. To use **The Stellar Dawn**,
+set the style before loading the scheme. Use `'dark'` to switch back.
 
 ```vim
-set termguicolors
+let g:nebula_drift_omega_style = 'light'
+colorscheme nebula-drift-omega
 ```
 
-> **Note on 256-colour terminals:** This scheme uses only GUI (`guifg`/`guibg`) colour values and does not set `ctermfg`/`ctermbg` fallbacks. A true-colour terminal with `set termguicolors` is required for the palette to render correctly.
->
-> **Note on `background`:** `Nebula Drift: Omega` currently sets `background=dark` when the theme loads (see `colors/nebula-drift-omega.vim`). The file contains a light variant ("The Stellar Dawn"), but the distributed scheme defaults to the dark variant unless you modify the theme source.
+In Lua, set `vim.g.nebula_drift_omega_style = 'light'` before the colourscheme call.
 
----
+### Optional syntax matches
+
+Version 1.0 leaves native syntax rules alone by default. For extra highlighting
+of calls, simple assignments and punctuation in C, C++, Java, JavaScript and
+TypeScript, enable these approximate matches before loading the scheme.
+
+```vim
+let g:nebula_drift_omega_heuristic_syntax = 1
+colorscheme nebula-drift-omega
+```
+
+These patterns can override native matches. Set the option to `0` and reload
+the scheme to remove them. Switching themes also removes the matches.
 
 ## Features
 
@@ -123,6 +148,19 @@ All other languages fall back gracefully to the universal highlight groups.
 > **Note on user-defined type names:** Vim's built-in syntax engine does not reliably distinguish between user-defined class/struct names and regular identifiers in many languages. Built-in types are coloured correctly, but full semantic separation of user-defined types typically requires an LSP-based plugin (e.g. `nvim-lsp` or `coc.nvim`), which is intentionally outside the scope of this scheme.
 
 ---
+
+## Testing
+
+Run these commands from the repository root with Python 3 and both editors installed.
+
+```sh
+python3 tests/contrast.py
+vim -Nu NONE -n -i NONE -es -V1 -S tests/smoke.vim
+nvim --headless -u NONE -n -i NONE -S tests/smoke.vim
+```
+
+The checks cover both palettes, the sample files, diagnostic underlines,
+assignment matching and switching themes across buffers.
 
 ## Inspiration
 

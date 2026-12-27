@@ -1,5 +1,5 @@
 " ============================================================
-"  nebula_drift_omega.vim — Nebula Drift: Omega
+"  nebula-drift-omega.vim — Nebula Drift: Omega
 "  A Cosmic Vim Colour Scheme
 "  by Iwan Kelaiah & Claude, in the spirit of C.S. Lewis & Dr. Seuss
 " ============================================================
@@ -19,7 +19,8 @@
 "            Markdown, Pascal/Delphi, Vimscript
 " ============================================================
 
-set background=dark
+let s:light = get(g:, 'nebula_drift_omega_style', 'dark') ==# 'light'
+let &background = s:light ? 'light' : 'dark'
 highlight clear
 if exists("syntax_on")
   syntax reset
@@ -27,77 +28,58 @@ endif
 let g:colors_name = "nebula-drift-omega"
 
 " ============================================================
-"  PALETTE — Sampled from the Omega Nebula (NASA/Marshall)
-" ============================================================
-"
-"  DARK VARIANT — 'The Omega Void'
-"  -------------------------------------------------------
-"  bg0     #0c1a1e   deepest teal-black void — main background
-"  bg1     #112228   nebula depth — cursorline
-"  bg2     #162c32   teal murk — visual selection
-"  bg3     #1c3640   deep water — statusbar bg
-"  bg4     #244048   far shore — line number bg
-"
-"  fg0     #eedcb8   warm cream starlight — primary text
-"  fg1     #c8b898   aged parchment — secondary text
-"  fg2     #7a7060   comment smoke — comments (recessed)
-"  fg3     #3e3830   void floor — line numbers
-"
-"  Accents sampled directly from the nebula photograph:
-"  amber0  #d48820   gas pillar gold — keywords
-"  amber1  #e8a838   bright corona — statements / bold keywords
-"  jade0   #5aaa88   jade nebula gas — strings
-"  jade1   #3e8870   deep jade — types / classes
-"  teal0   #4898a8   nebula ice — functions
-"  teal1   #6ab8c8   bright teal star — methods
-"  sienna0 #b86030   burnt sienna fold — operators
-"  sienna1 #d07848   light copper — special chars
-"  var0    #a8c8e0   blue-white starlight — variables & identifiers
-"  olive0  #788840   olive haze — numbers (teal meets amber)
-"  olive1  #909858   bright olive — booleans
-"  rose0   #c86858   deep pink star — errors
-"  rose1   #e07868   bright error — error borders
-"  gold0   #c89840   harvest gold — warnings
-
-" ============================================================
-"  HELPER FUNCTION
+"  HIGHLIGHT HELPERS
 " ============================================================
 
-function! s:hi(group, fg, bg, attr)
-  if a:fg != ""
-    exec "hi " . a:group . " guifg=" . a:fg
-  endif
-  if a:bg != ""
-    exec "hi " . a:group . " guibg=" . a:bg
-  endif
-  if a:attr != ""
-    exec "hi " . a:group . " gui=" . a:attr . " cterm=" . a:attr
-  endif
-  if a:fg == "" && a:bg == "" && a:attr == ""
-    exec "hi " . a:group . " guifg=NONE guibg=NONE gui=NONE cterm=NONE"
+function! s:hi(group, fg, bg, attr) abort
+  if a:attr ==# 'undercurl'
+    execute 'highlight ' . a:group . ' guifg=NONE guibg=NONE guisp=' . a:fg
+          \ . ' gui=undercurl cterm=underline'
+  else
+    execute 'highlight ' . a:group . ' guifg=' . a:fg . ' guibg=' . a:bg
+          \ . ' gui=' . a:attr . ' cterm=' . a:attr
   endif
 endfunction
 
+function! s:clear_heuristics() abort
+  if !exists('b:nebula_heuristics')
+    return
+  endif
+  unlet b:nebula_heuristics
+  for group in ['Call', 'Var', 'Symbol', 'KeywordGuard']
+    execute 'silent! syntax clear NebulaHeuristic' . group
+  endfor
+endfunction
+
+function! s:stop_heuristics() abort
+  autocmd! nebula_drift_omega_heuristics
+  " Clear visible buffers now. Hidden buffers are cleaned on their next entry.
+  for win in getwininfo()
+    if getbufvar(win.bufnr, 'nebula_heuristics', 0)
+      call win_execute(win.winid, 'call ' . expand('<SID>') . 'clear_heuristics()')
+    endif
+  endfor
+  for buf in getbufinfo({'bufloaded': 1})
+    if getbufvar(buf.bufnr, 'nebula_heuristics', 0)
+      execute 'autocmd nebula_drift_omega_heuristics BufEnter <buffer=' . buf.bufnr
+            \ . '> ++once call ' . expand('<SID>') . 'clear_heuristics()'
+    endif
+  endfor
+endfunction
+
 function! s:apply_nebula_heuristics() abort
-  if !exists("g:nebula_drift_omega_heuristic_syntax") || !g:nebula_drift_omega_heuristic_syntax
+  call s:clear_heuristics()
+  if !get(g:, 'nebula_drift_omega_heuristic_syntax', 0)
+        \ || index(['c', 'cpp', 'java', 'javascript', 'typescript'], &l:syntax) < 0
     return
   endif
-
-  if index(["c", "cpp", "java", "javascript", "typescript"], &filetype) < 0
-    return
-  endif
-
-  " Re-define cleanly when colorscheme is reloaded.
-  silent! syntax clear NebulaHeuristicCall
-  silent! syntax clear NebulaHeuristicVar
-  silent! syntax clear NebulaHeuristicSymbol
-  silent! syntax clear NebulaHeuristicKeywordGuard
+  let b:nebula_heuristics = 1
 
   " Symbols: make punctuation visible even when language syntax is sparse.
   syntax match NebulaHeuristicSymbol display /[(){}\[\],.;]/
 
   " Variables: common assignment/initialization targets.
-  syntax match NebulaHeuristicVar display /\<\h\w*\>\ze\s*\%([+\-*/%&|^]\)\?=/
+  syntax match NebulaHeuristicVar display /\<\h\w*\>\ze\s*\%([+\-*/%&|^]\)\?=[=>]\@!/
 
   " Function calls: generic and member-style invocations.
   syntax match NebulaHeuristicCall display /\%(\.\|->\|::\)\s*\zs\h\w*\ze\s*(/
@@ -108,11 +90,37 @@ function! s:apply_nebula_heuristics() abort
 endfunction
 
 " ============================================================
-"  THE OMEGA VOID — Dark Variant (only)
+"  PALETTES
 " ============================================================
 
-
-
+if s:light
+  " The Stellar Dawn
+  let s:bg0     = "#fff8eb"
+  let s:bg1     = "#f5eddf"
+  let s:bg2     = "#eee4d2"
+  let s:bg3     = "#d6e3df"
+  let s:bg4     = "#c1d6d1"
+  let s:bg5     = "#adc7c2"
+  let s:fg0     = "#152b30"
+  let s:fg1     = "#394b49"
+  let s:fg2     = "#6e6253"
+  let s:fg3     = "#887b68"
+  let s:amber0  = "#854510"
+  let s:amber1  = "#864d00"
+  let s:jade0   = "#216344"
+  let s:jade1   = "#006454"
+  let s:teal0   = "#245e78"
+  let s:teal1   = "#006477"
+  let s:sienna0 = "#964224"
+  let s:sienna1 = "#963a13"
+  let s:var0    = "#2e5078"
+  let s:olive0  = "#56631a"
+  let s:olive1  = "#596000"
+  let s:rose0   = "#aa343a"
+  let s:rose1   = "#a52632"
+  let s:gold0   = "#865200"
+else
+  " The Omega Void
   let s:bg0     = "#0c1a1e"
   let s:bg1     = "#112228"
   let s:bg2     = "#162c32"
@@ -122,23 +130,25 @@ endfunction
 
   let s:fg0     = "#eedcb8"
   let s:fg1     = "#c8b898"
-  let s:fg2     = "#7a7060"
-  let s:fg3     = "#3e3830"
+  let s:fg2     = "#958875"
+  let s:fg3     = "#786f61"
 
   let s:amber0  = "#d48820"
   let s:amber1  = "#e8a838"
   let s:jade0   = "#5aaa88"
-  let s:jade1   = "#3e8870"
+  let s:jade1   = "#48977d"
   let s:teal0   = "#4898a8"
   let s:teal1   = "#6ab8c8"
-  let s:sienna0 = "#b86030"
+  let s:sienna0 = "#ca7040"
   let s:sienna1 = "#d07848"
   let s:var0    = "#a8c8e0"  " blue-white starlight — variables & identifiers
-  let s:olive0  = "#788840"
+  let s:olive0  = "#82934b"
   let s:olive1  = "#909858"
-  let s:rose0   = "#c86858"
+  let s:rose0   = "#d37161"
   let s:rose1   = "#e07868"
   let s:gold0   = "#c89840"
+
+endif
 
   " ── Editor Chrome ──────────────────────────────────────────
   call s:hi("Normal",        s:fg0,     s:bg0,    "NONE")
@@ -203,9 +213,7 @@ endfunction
   call s:hi("Removed",       s:rose0,   "NONE",   "NONE")
 
   " ── Core Syntax ────────────────────────────────────────────
-  " Contrast hierarchy (brightest to dimmest):
-  "   amber1 keywords > fg0 plain text > jade0 strings
-  "   > teal1 functions > olive0 numbers > fg2 comments
+  call s:hi("NebulaParameter", s:var0, "NONE", "italic")
   call s:hi("Comment",       s:fg2,     "NONE",   "italic")
   call s:hi("Constant",      s:olive0,  "NONE",   "NONE")
   call s:hi("String",        s:jade0,   "NONE",   "NONE")
@@ -416,7 +424,7 @@ endfunction
   call s:hi("pascalBoolean",    s:olive1,  "NONE", "bold")
   call s:hi("pascalIdentifier", s:var0,    "NONE", "NONE")
   call s:hi("pascalVariable",   s:var0,    "NONE", "NONE")
-  call s:hi("pascalParam",      s:var0,    "NONE", "italic")
+  highlight! link pascalParam NebulaParameter
   call s:hi("pascalOperator",   s:sienna0, "NONE", "NONE")
   call s:hi("pascalFunction",   s:teal1,   "NONE", "NONE")
   call s:hi("pascalPredefined", s:teal0,   "NONE", "NONE")
@@ -901,7 +909,7 @@ endfunction
   call s:hi("typescriptFuncName",         s:teal1,   "NONE", "NONE")
   call s:hi("typescriptFuncType",         s:jade1,   "NONE", "NONE")
   call s:hi("typescriptArrowFunc",        s:sienna0, "NONE", "bold")
-  call s:hi("typescriptArrowFuncArg",     s:var0,    "NONE", "italic")
+  highlight! link typescriptArrowFuncArg NebulaParameter
   call s:hi("typescriptMember",           s:teal1,   "NONE", "NONE")
   call s:hi("typescriptAccessibilityModifier", s:amber0, "NONE", "bold")
   call s:hi("typescriptReadonlyModifier", s:amber0,  "NONE", "bold")
@@ -918,7 +926,7 @@ endfunction
   call s:hi("typescriptFuncCall",         s:teal1,   "NONE", "NONE")
   call s:hi("typescriptProp",             s:teal0,   "NONE", "NONE")
   call s:hi("typescriptObjectLabel",      s:teal0,   "NONE", "NONE")
-  call s:hi("typescriptParameter",        s:var0,    "NONE", "italic")
+  highlight! link typescriptParameter NebulaParameter
   call s:hi("typescriptException",        s:rose0,   "NONE", "bold")
   call s:hi("typescriptTodo",             s:amber1,  s:bg2,  "bold,italic")
 
@@ -1002,7 +1010,7 @@ endfunction
   call s:hi("luaFunction",        s:teal1,   "NONE", "NONE")
   call s:hi("luaFunc",            s:teal1,   "NONE", "NONE")
   call s:hi("luaFuncCall",        s:teal1,   "NONE", "NONE")
-  call s:hi("luaFuncArgName",     s:var0,    "NONE", "italic")
+  highlight! link luaFuncArgName NebulaParameter
   call s:hi("luaLocal",           s:amber0,  "NONE", "bold")
   call s:hi("luaSpecialValue",    s:olive1,  "NONE", "bold")
   call s:hi("luaConstant",        s:olive0,  "NONE", "NONE")
@@ -1148,33 +1156,33 @@ endfunction
   " ── Update variable roles in typed languages ─────────────────
   " C / C++ — variables distinct from types
   call s:hi("cVarDecl",           s:var0,    "NONE", "NONE")
-  call s:hi("cParameter",         s:var0,    "NONE", "italic")
+  highlight! link cParameter NebulaParameter
   call s:hi("cppVarDecl",         s:var0,    "NONE", "NONE")
-  call s:hi("cppParameter",       s:var0,    "NONE", "italic")
+  highlight! link cppParameter NebulaParameter
   call s:hi("cppAttribute",       s:sienna1, "NONE", "italic")
 
   " Java — variables distinct from types
   call s:hi("javaVariableDef",    s:var0,    "NONE", "NONE")
-  call s:hi("javaParam",          s:var0,    "NONE", "italic")
+  highlight! link javaParam NebulaParameter
   call s:hi("javaField",          s:var0,    "NONE", "NONE")
 
   " Rust — variables distinct from types
   call s:hi("rustLetBinding",     s:var0,    "NONE", "NONE")
   call s:hi("rustPatBinding",     s:var0,    "NONE", "NONE")
-  call s:hi("rustFuncArg",        s:var0,    "NONE", "italic")
+  highlight! link rustFuncArg NebulaParameter
 
   " Go — variables distinct from types
   call s:hi("goVar",              s:var0,    "NONE", "NONE")
-  call s:hi("goParamName",        s:var0,    "NONE", "italic")
+  highlight! link goParamName NebulaParameter
 
   " Python — variables distinct from types
-  call s:hi("pythonParam",        s:var0,    "NONE", "italic")
+  highlight! link pythonParam NebulaParameter
 
   " PHP — variables distinct from types
   call s:hi("phpMemberVar",       s:var0,    "NONE", "NONE")
 
   " TypeScript — explicit param and variable distinction
-  call s:hi("typescriptParam",    s:var0,    "NONE", "italic")
+  highlight! link typescriptParam NebulaParameter
 
   " Lua — explicit variable and member distinction
   call s:hi("luaLocalVar",        s:var0,    "NONE", "NONE")
@@ -1191,7 +1199,7 @@ endfunction
   if has("nvim")
     " Generic capture defaults
     call s:hi("@variable",              s:var0,    "NONE", "NONE")
-    call s:hi("@variable.parameter",    s:var0,    "NONE", "italic")
+    highlight! link @variable.parameter NebulaParameter
     call s:hi("@variable.member",       s:teal0,   "NONE", "NONE")
     call s:hi("@property",              s:teal0,   "NONE", "NONE")
     call s:hi("@function",              s:teal1,   "NONE", "NONE")
@@ -1213,7 +1221,7 @@ endfunction
 
     " JavaScript and TypeScript specific overrides
     call s:hi("@variable.javascript",              s:var0,    "NONE", "NONE")
-    call s:hi("@variable.parameter.javascript",    s:var0,    "NONE", "italic")
+    highlight! link @variable.parameter.javascript NebulaParameter
     call s:hi("@variable.member.javascript",       s:teal0,   "NONE", "NONE")
     call s:hi("@function.javascript",              s:teal1,   "NONE", "NONE")
     call s:hi("@function.call.javascript",         s:teal1,   "NONE", "NONE")
@@ -1221,7 +1229,7 @@ endfunction
     call s:hi("@type.javascript",                  s:jade1,   "NONE", "NONE")
     call s:hi("@type.builtin.javascript",          s:jade1,   "NONE", "NONE")
     call s:hi("@variable.typescript",              s:var0,    "NONE", "NONE")
-    call s:hi("@variable.parameter.typescript",    s:var0,    "NONE", "italic")
+    highlight! link @variable.parameter.typescript NebulaParameter
     call s:hi("@variable.member.typescript",       s:teal0,   "NONE", "NONE")
     call s:hi("@function.typescript",              s:teal1,   "NONE", "NONE")
     call s:hi("@function.call.typescript",         s:teal1,   "NONE", "NONE")
@@ -1239,7 +1247,7 @@ endfunction
 
     " C and C++ specific overrides
     call s:hi("@variable.c",                       s:var0,    "NONE", "NONE")
-    call s:hi("@variable.parameter.c",             s:var0,    "NONE", "italic")
+    highlight! link @variable.parameter.c NebulaParameter
     call s:hi("@property.c",                       s:teal0,   "NONE", "NONE")
     call s:hi("@function.c",                       s:teal1,   "NONE", "NONE")
     call s:hi("@function.call.c",                  s:teal1,   "NONE", "NONE")
@@ -1247,7 +1255,7 @@ endfunction
     call s:hi("@type.c",                           s:jade1,   "NONE", "NONE")
     call s:hi("@type.builtin.c",                   s:jade1,   "NONE", "NONE")
     call s:hi("@variable.cpp",                     s:var0,    "NONE", "NONE")
-    call s:hi("@variable.parameter.cpp",           s:var0,    "NONE", "italic")
+    highlight! link @variable.parameter.cpp NebulaParameter
     call s:hi("@variable.member.cpp",              s:teal0,   "NONE", "NONE")
     call s:hi("@property.cpp",                     s:teal0,   "NONE", "NONE")
     call s:hi("@function.cpp",                     s:teal1,   "NONE", "NONE")
@@ -1260,7 +1268,7 @@ endfunction
 
     " Java specific overrides
     call s:hi("@variable.java",                    s:var0,    "NONE", "NONE")
-    call s:hi("@variable.parameter.java",          s:var0,    "NONE", "italic")
+    highlight! link @variable.parameter.java NebulaParameter
     call s:hi("@variable.member.java",             s:teal0,   "NONE", "NONE")
     call s:hi("@property.java",                    s:teal0,   "NONE", "NONE")
     call s:hi("@function.java",                    s:teal1,   "NONE", "NONE")
@@ -1273,7 +1281,7 @@ endfunction
 
     " Lua specific overrides
     call s:hi("@variable.lua",                     s:var0,    "NONE", "NONE")
-    call s:hi("@variable.parameter.lua",           s:var0,    "NONE", "italic")
+    highlight! link @variable.parameter.lua NebulaParameter
     call s:hi("@variable.member.lua",              s:teal0,   "NONE", "NONE")
     call s:hi("@function.lua",                     s:teal1,   "NONE", "NONE")
     call s:hi("@function.call.lua",                s:teal1,   "NONE", "NONE")
@@ -1282,35 +1290,22 @@ endfunction
     call s:hi("@type.builtin.lua",                 s:jade1,   "NONE", "NONE")
   endif
 
-  if !exists("g:nebula_drift_omega_heuristic_syntax")
-    let g:nebula_drift_omega_heuristic_syntax = 1
-  endif
-
-  augroup nebula_drift_omega_heuristics
-    autocmd!
+augroup nebula_drift_omega_heuristics
+  autocmd! Syntax
+  autocmd! ColorSchemePre
+  if get(g:, 'nebula_drift_omega_heuristic_syntax', 0)
     autocmd Syntax c,cpp,java,javascript,typescript call s:apply_nebula_heuristics()
-  augroup END
-  call s:apply_nebula_heuristics()
+    autocmd ColorSchemePre * call s:stop_heuristics()
+  endif
+augroup END
+call s:apply_nebula_heuristics()
 
-" ============================================================
-"  TERMINAL COLOURS (dark only)
-" ============================================================
-
-if has("nvim")
-  let g:terminal_color_0  = "#0c1a1e"
-  let g:terminal_color_1  = "#c86858"
-  let g:terminal_color_2  = "#5aaa88"
-  let g:terminal_color_3  = "#d48820"
-  let g:terminal_color_4  = "#4898a8"
-  let g:terminal_color_5  = "#b86030"
-  let g:terminal_color_6  = "#6ab8c8"
-  let g:terminal_color_7  = "#eedcb8"
-  let g:terminal_color_8  = "#244048"
-  let g:terminal_color_9  = "#e07868"
-  let g:terminal_color_10 = "#3e8870"
-  let g:terminal_color_11 = "#e8a838"
-  let g:terminal_color_12 = "#a8c8e0"
-  let g:terminal_color_13 = "#d07848"
-  let g:terminal_color_14 = "#4ec4a8"
-  let g:terminal_color_15 = "#f2e8d0"
+" Neovim terminal colours follow the active palette.
+if has('nvim')
+  let s:terminal = [s:bg0, s:rose0, s:jade0, s:amber0, s:teal0, s:sienna0,
+        \ s:teal1, s:fg0, s:fg3, s:rose1, s:jade1, s:amber1, s:var0,
+        \ s:sienna1, s:light ? '#007364' : '#4ec4a8', s:light ? '#0c1a1e' : '#f2e8d0']
+  for s:i in range(16)
+    let g:terminal_color_{s:i} = s:terminal[s:i]
+  endfor
 endif

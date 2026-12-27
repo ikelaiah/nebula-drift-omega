@@ -1,0 +1,20 @@
+name: Theme checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install editors
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y vim neovim
+      - name: Check palette contrast
+        run: python3 tests/contrast.py
+      - name: Test Vim
+        run: vim -Nu NONE -n -i NONE -es -V1 -S tests/smoke.vim
+      - name: Test Neovim
+        run: nvim --headless -u NONE -n -i NONE -S tests/smoke.vim
