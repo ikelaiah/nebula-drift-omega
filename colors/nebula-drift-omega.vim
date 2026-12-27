@@ -561,6 +561,29 @@ endif
   call s:hi("DiagnosticVirtualTextHint",   s:jade0,   "NONE", "italic")
 
   " ── Git Signs ───────────────────────────────────────────────
+  " Gitsigns and mini.diff share the built-in diff foreground colours.
+  highlight! link GitSignsAdd Added
+  highlight! link GitSignsChange Changed
+  highlight! link GitSignsDelete Removed
+  highlight! link GitSignsTopdelete Removed
+  highlight! link GitSignsChangedelete Changed
+  highlight! link GitSignsUntracked Added
+  highlight! link MiniDiffSignAdd Added
+  highlight! link MiniDiffSignChange Changed
+  highlight! link MiniDiffSignDelete Removed
+  highlight! link MiniDiffOverAdd DiffAdd
+  highlight! link MiniDiffOverChange DiffText
+  highlight! link MiniDiffOverDelete DiffDelete
+
+  call s:hi("MiniStatuslineModeNormal",  s:bg0, s:teal1,   "bold")
+  call s:hi("MiniStatuslineModeInsert",  s:bg0, s:jade0,   "bold")
+  call s:hi("MiniStatuslineModeVisual",  s:bg0, s:amber1,  "bold")
+  call s:hi("MiniStatuslineModeReplace", s:bg0, s:rose1,   "bold")
+  call s:hi("MiniStatuslineModeCommand", s:bg0, s:sienna1, "bold")
+  highlight! link MiniStatuslineModeOther IncSearch
+  highlight! link MiniStatuslineFilename StatusLine
+  highlight! link MiniStatuslineInactive StatusLineNC
+
   call s:hi("GitGutterAdd",          s:jade0,   s:bg0, "NONE")
   call s:hi("GitGutterChange",       s:amber0,  s:bg0, "NONE")
   call s:hi("GitGutterDelete",       s:rose0,   s:bg0, "NONE")

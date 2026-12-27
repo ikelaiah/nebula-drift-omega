@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0
+
+- Add matching dark and light [Kitty and Alacritty presets](https://github.com/ikelaiah/nebula-drift-omega/tree/v1.2.0/terminal) with 16 ANSI slots, selection and cursor colours.
+- Integrate Gitsigns, mini.diff and mini.statusline. Exercise real changes in an isolated Git index and check both palettes with pinned plugins.
+- Compare Neovim screen grids, style maps and resolved colours in CI. Check terminal presets against the editor palette on every run.
+
 ## 1.1.0
 
 - Share highlight groups across languages, Tree-sitter captures and Neovim LSP semantic tokens.

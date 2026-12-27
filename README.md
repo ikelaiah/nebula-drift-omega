@@ -144,10 +144,32 @@ colorscheme nebula-drift-omega
 These patterns can override native matches. Set the option to `0` and reload
 the scheme to remove them. Switching themes also removes the matches.
 
+## Terminal palettes
+
+The presets match the foreground, background, selection, cursor and 16 ANSI slots
+used by the theme. Install the preset that matches your editor background.
+
+| Terminal | The Omega Void | The Stellar Dawn |
+|---|---|---|
+| Kitty | [Dark](terminal/kitty/omega-dark.conf) | [Light](terminal/kitty/omega-light.conf) |
+| Alacritty | [Dark](terminal/alacritty/omega-dark.toml) | [Light](terminal/alacritty/omega-light.toml) |
+
+For Kitty, save the file beside `kitty.conf` and add `include omega-dark.conf`.
+For Alacritty 0.14+, save the file in `~/.config/alacritty/` and add it to the
+`import` list in the existing `[general]` section of `alacritty.toml`.
+
+```toml
+[general]
+import = ["~/.config/alacritty/omega-dark.toml"]
+```
+
+Use the corresponding `omega-light` filename for The Stellar Dawn. Reload your
+terminal configuration after changing presets.
+
 ## Features
 
 - Full syntax highlighting coverage for all standard Vim groups
-- Supports GitGutter / Signify-style signs
+- Highlights for GitGutter, Gitsigns, mini.diff and mini.statusline
 - Diff colours
 - Spell-check highlighting
 - Diagnostic highlights (including undercurls)
@@ -196,6 +218,25 @@ assignment matching and switching themes across buffers.
 With Neovim 0.11.5 and its bundled parsers, run
 `nvim --headless -u NONE -n -i NONE -l tests/tokens.lua` for native syntax,
 C Tree-sitter captures and semantic tokens from a local test server.
+
+### Plugin and screen checks
+
+Use Neovim 0.11.5 with the following test dependencies. The theme itself has no
+plugin dependencies. Run from the project root in a POSIX shell.
+
+```sh
+export OMEGA_MINI=/path/to/mini.nvim       # v0.16.0
+export OMEGA_GITSIGNS=/path/to/gitsigns.nvim  # v1.0.2
+nvim --headless -u NONE -i NONE -l tests/plugins.lua
+nvim --headless -u NONE -i NONE -l tests/terminal.lua
+nvim --headless -u NONE -i NONE -l tests/screenshots.lua
+```
+
+The plugin tests exercise Gitsigns, mini.diff and mini.statusline. The screen
+checks compare Neovim's text grid, style map and resolved highlight colours
+against [both reference screens](tests/screenshots). This avoids font and
+antialiasing differences. For an intentional change, prefix the relevant
+command with `UPDATE_SCREENSHOTS=1` or `UPDATE_TERMINAL=1` and review the diff.
 
 ## Inspiration
 

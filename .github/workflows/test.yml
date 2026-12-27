@@ -27,3 +27,24 @@ jobs:
           echo "$RUNNER_TEMP/nvim-linux-x86_64/bin" >> "$GITHUB_PATH"
       - name: Check syntax, Tree-sitter and LSP tokens
         run: nvim --headless -u NONE -n -i NONE -l tests/tokens.lua
+      - name: Check Kitty and Alacritty palettes
+        run: nvim --headless -u NONE -i NONE -l tests/terminal.lua
+      - uses: actions/checkout@v4
+        with:
+          repository: nvim-mini/mini.nvim
+          ref: 94cae4660a8b2d95dbbd56e1fbc6fcfa2716d152
+          path: .deps/mini
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: lewis6991/gitsigns.nvim
+          ref: 7010000889bfb6c26065e0b0f7f1e6aa9163edd9
+          path: .deps/gitsigns
+          persist-credentials: false
+      - name: Test plugins and compare both reference screens
+        env:
+          OMEGA_MINI: ${{ github.workspace }}/.deps/mini
+          OMEGA_GITSIGNS: ${{ github.workspace }}/.deps/gitsigns
+        run: |
+          nvim --headless -u NONE -i NONE -l tests/plugins.lua
+          nvim --headless -u NONE -i NONE -l tests/screenshots.lua
