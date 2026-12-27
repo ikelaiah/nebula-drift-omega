@@ -8,10 +8,19 @@ blue-white stellar highlights — all at your fingertips.
 
 ---
 
-## Screenshots (original dark palette)
+## Screenshots
 
-![Nebula Drift: Omega screenshot 01](assets/screenshot_01.png)
-![Nebula Drift: Omega screenshot 02](assets/screenshot_02.png)
+Both palettes show the same [Python sample](samples/python.py#L10-L32) in Neovim 0.11.5 with true colour enabled.
+
+### The Omega Void (dark, default)
+
+![Neovim showing StarSample with amber keywords and teal functions on a deep teal background](assets/omega-void.png)
+
+### The Stellar Dawn (light)
+
+![Neovim showing StarSample with brown keywords and deep teal functions on a warm cream background](assets/stellar-dawn.png)
+
+[Switch between palettes](#configuration)
 
 ---
 
