@@ -27,6 +27,15 @@ try
     endfor
   endfor
 
+  let g:nebula_drift_omega_transparent = 1
+  colorscheme nebula-drift-omega
+  for group in ['Normal', 'NormalNC', 'SignColumn', 'FoldColumn']
+    call assert_equal('', synIDattr(hlID(group), 'bg#', 'gui'), group)
+  endfor
+  call assert_false(empty(synIDattr(hlID('Pmenu'), 'bg#', 'gui')))
+  let g:nebula_drift_omega_transparent = 0
+  colorscheme nebula-drift-omega
+  call assert_equal('#0c1a1e', synIDattr(hlID('Normal'), 'bg#', 'gui'))
   enew
   setfiletype c
   call setline(1, 'x = foo()')

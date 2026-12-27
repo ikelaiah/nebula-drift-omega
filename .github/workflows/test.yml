@@ -18,3 +18,12 @@ jobs:
         run: vim -Nu NONE -n -i NONE -es -V1 -S tests/smoke.vim
       - name: Test Neovim
         run: nvim --headless -u NONE -n -i NONE -S tests/smoke.vim
+      - name: Install pinned Neovim with bundled parsers
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 https://github.com/neovim/neovim/releases/download/v0.11.5/nvim-linux-x86_64.tar.gz -o nvim.tar.gz
+          echo 'b2f91117be5b5ea39edd7297156dc2a4a8df4add6c95a90809a8df19e7ab6f52  nvim.tar.gz' | sha256sum -c -
+          tar xzf nvim.tar.gz
+          echo "$RUNNER_TEMP/nvim-linux-x86_64/bin" >> "$GITHUB_PATH"
+      - name: Check syntax, Tree-sitter and LSP tokens
+        run: nvim --headless -u NONE -n -i NONE -l tests/tokens.lua

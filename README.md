@@ -22,6 +22,16 @@ Both palettes show the same [Python sample](samples/python.py#L10-L32) in Neovim
 
 [Switch between palettes](#configuration)
 
+<details>
+<summary>See C, Go, SQL and TypeScript in Neovim</summary>
+
+| The Omega Void | The Stellar Dawn |
+|---|---|
+| ![C declarations and strings](assets/c.c.png) | ![Go struct and method](assets/go.go.png) |
+| ![SQL schema and queries](assets/sample.sql.png) | ![TypeScript types and functions](assets/typescript.ts.png) |
+
+</details>
+
 ---
 
 ## Dark palette
@@ -112,6 +122,14 @@ colorscheme nebula-drift-omega
 
 In Lua, set `vim.g.nebula_drift_omega_style = 'light'` before the colourscheme call.
 
+### Transparent background
+
+Set `let g:nebula_drift_omega_transparent = 1` or
+`vim.g.nebula_drift_omega_transparent = true` before loading the scheme.
+The editor and gutters inherit the terminal background. Popups, selections
+and the cursor line retain their colours. Use a terminal background close to
+your chosen palette for readable text. The default is opaque.
+
 ### Optional syntax matches
 
 Version 1.0 leaves native syntax rules alone by default. For extra highlighting
@@ -154,7 +172,11 @@ Dedicated, language-specific highlight groups for:
 
 All other languages fall back gracefully to the universal highlight groups.
 
-> **Note on user-defined type names:** Vim's built-in syntax engine does not reliably distinguish between user-defined class/struct names and regular identifiers in many languages. Built-in types are coloured correctly, but full semantic separation of user-defined types typically requires an LSP-based plugin (e.g. `nvim-lsp` or `coc.nvim`), which is intentionally outside the scope of this scheme.
+Neovim uses Tree-sitter captures and LSP semantic token types when available.
+Your parser or language server determines which identifiers it classifies.
+The theme does not install either. Shared groups include `NebulaFunction`,
+`NebulaParameter`, `NebulaVariable`, `NebulaType`, `NebulaMember`,
+`NebulaOperator`, `NebulaConstant`, `NebulaString` and `NebulaDecorator`.
 
 ---
 
@@ -170,6 +192,10 @@ nvim --headless -u NONE -n -i NONE -S tests/smoke.vim
 
 The checks cover both palettes, the sample files, diagnostic underlines,
 assignment matching and switching themes across buffers.
+
+With Neovim 0.11.5 and its bundled parsers, run
+`nvim --headless -u NONE -n -i NONE -l tests/tokens.lua` for native syntax,
+C Tree-sitter captures and semantic tokens from a local test server.
 
 ## Inspiration
 

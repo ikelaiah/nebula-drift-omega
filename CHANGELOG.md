@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0
+
+- Share highlight groups across languages, Tree-sitter captures and Neovim LSP semantic tokens.
+- Set `let g:nebula_drift_omega_transparent = 1` before loading the theme to inherit the terminal background. Opaque backgrounds remain the default.
+- Add C, Go, SQL and TypeScript screenshots and test representative language tokens with Neovim 0.11.5, its C parser and a local LSP fixture.
+
 ## 1.0.1
 
 - Preserve optional syntax matches in splits and hidden buffers when switching palettes.

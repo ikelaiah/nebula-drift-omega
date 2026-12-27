@@ -152,17 +152,20 @@ else
 
 endif
 
+  " Keep explicit popup, selection and cursor backgrounds for readability.
+  let s:canvas = get(g:, 'nebula_drift_omega_transparent', 0) ? 'NONE' : s:bg0
+
   " ── Editor Chrome ──────────────────────────────────────────
-  call s:hi("Normal",        s:fg0,     s:bg0,    "NONE")
+  call s:hi("Normal",        s:fg0,     s:canvas,    "NONE")
   call s:hi("NormalFloat",   s:fg0,     s:bg2,    "NONE")
-  call s:hi("NormalNC",      s:fg1,     s:bg0,    "NONE")
+  call s:hi("NormalNC",      s:fg1,     s:canvas,    "NONE")
   call s:hi("CursorLine",    "NONE",    s:bg1,    "NONE")
   call s:hi("CursorColumn",  "NONE",    s:bg1,    "NONE")
   call s:hi("CursorLineNr",  s:amber1,  s:bg1,    "bold")
   call s:hi("LineNr",        s:fg3,     "NONE",   "NONE")
-  call s:hi("SignColumn",    s:fg3,     s:bg0,    "NONE")
+  call s:hi("SignColumn",    s:fg3,     s:canvas,    "NONE")
   call s:hi("ColorColumn",   "NONE",    s:bg2,    "NONE")
-  call s:hi("FoldColumn",    s:fg3,     s:bg0,    "NONE")
+  call s:hi("FoldColumn",    s:fg3,     s:canvas,    "NONE")
   call s:hi("Folded",        s:fg1,     s:bg2,    "italic")
   call s:hi("VertSplit",     s:bg4,     "NONE",   "NONE")
   call s:hi("WinSeparator",  s:bg4,     "NONE",   "NONE")
@@ -183,7 +186,7 @@ endif
   call s:hi("StatusLineNC",  s:fg1,     s:bg2,    "NONE")
   call s:hi("TabLine",       s:fg1,     s:bg2,    "NONE")
   call s:hi("TabLineFill",   "NONE",    s:bg1,    "NONE")
-  call s:hi("TabLineSel",    s:fg0,     s:bg0,    "bold")
+  call s:hi("TabLineSel",    s:fg0,     s:canvas,    "bold")
   call s:hi("WildMenu",      s:bg0,     s:amber0, "bold")
   call s:hi("Pmenu",         s:fg1,     s:bg2,    "NONE")
   call s:hi("PmenuSel",      s:fg0,     s:bg4,    "bold")
@@ -215,21 +218,29 @@ endif
   call s:hi("Removed",       s:rose0,   "NONE",   "NONE")
 
   " ── Core Syntax ────────────────────────────────────────────
+  call s:hi("NebulaVariable", s:var0, "NONE", "NONE")
+  call s:hi("NebulaFunction", s:teal1, "NONE", "NONE")
+  call s:hi("NebulaType", s:jade1, "NONE", "NONE")
+  call s:hi("NebulaOperator", s:sienna0, "NONE", "NONE")
+  call s:hi("NebulaConstant", s:olive0, "NONE", "NONE")
+  call s:hi("NebulaString", s:jade0, "NONE", "NONE")
+  call s:hi("NebulaMember", s:teal0, "NONE", "NONE")
+  call s:hi("NebulaDecorator", s:amber0, "NONE", "italic")
   call s:hi("NebulaParameter", s:var0, "NONE", "italic")
   call s:hi("Comment",       s:fg2,     "NONE",   "italic")
-  call s:hi("Constant",      s:olive0,  "NONE",   "NONE")
-  call s:hi("String",        s:jade0,   "NONE",   "NONE")
-  call s:hi("Character",     s:jade0,   "NONE",   "NONE")
-  call s:hi("Number",        s:olive0,  "NONE",   "NONE")
-  call s:hi("Float",         s:olive0,  "NONE",   "NONE")
+  highlight! link Constant NebulaConstant
+  highlight! link String NebulaString
+  highlight! link Character NebulaString
+  highlight! link Number NebulaConstant
+  highlight! link Float NebulaConstant
   call s:hi("Boolean",       s:olive1,  "NONE",   "bold")
-  call s:hi("Identifier",    s:var0,    "NONE",   "NONE")
-  call s:hi("Function",      s:teal1,   "NONE",   "NONE")
+  highlight! link Identifier NebulaVariable
+  highlight! link Function NebulaFunction
   call s:hi("Statement",     s:amber1,  "NONE",   "bold")
   call s:hi("Conditional",   s:amber1,  "NONE",   "bold")
   call s:hi("Repeat",        s:amber1,  "NONE",   "bold")
   call s:hi("Label",         s:amber0,  "NONE",   "bold")
-  call s:hi("Operator",      s:sienna0, "NONE",   "NONE")
+  highlight! link Operator NebulaOperator
   call s:hi("Keyword",       s:amber1,  "NONE",   "bold")
   call s:hi("Exception",     s:rose0,   "NONE",   "bold")
   call s:hi("PreProc",       s:sienna1, "NONE",   "NONE")
@@ -237,9 +248,9 @@ endif
   call s:hi("Define",        s:jade1,   "NONE",   "NONE")
   call s:hi("Macro",         s:sienna1, "NONE",   "NONE")
   call s:hi("PreCondit",     s:sienna1, "NONE",   "NONE")
-  call s:hi("Type",          s:jade1,   "NONE",   "NONE")
+  highlight! link Type NebulaType
   call s:hi("StorageClass",  s:jade1,   "NONE",   "bold")
-  call s:hi("Structure",     s:jade1,   "NONE",   "NONE")
+  highlight! link Structure NebulaType
   call s:hi("Typedef",       s:jade1,   "NONE",   "italic")
   call s:hi("Special",       s:sienna1, "NONE",   "NONE")
   call s:hi("SpecialChar",   s:sienna1, "NONE",   "NONE")
@@ -256,43 +267,43 @@ endif
   call s:hi("sqlKeyword",     s:amber1,  "NONE",  "bold")
   call s:hi("sqlStatement",   s:amber1,  "NONE",  "bold")
   call s:hi("sqlSpecial",     s:jade0,   "NONE",  "NONE")
-  call s:hi("sqlType",        s:jade1,   "NONE",  "NONE")
-  call s:hi("sqlString",      s:jade0,   "NONE",  "NONE")
-  call s:hi("sqlNumber",      s:olive0,  "NONE",  "NONE")
+  highlight! link sqlType NebulaType
+  highlight! link sqlString NebulaString
+  highlight! link sqlNumber NebulaConstant
   call s:hi("sqlComment",     s:fg2,     "NONE",  "italic")
-  call s:hi("sqlOperator",    s:sienna0, "NONE",  "NONE")
-  call s:hi("sqlVariable",    s:var0,    "NONE",  "NONE")
-  call s:hi("sqlFunction",    s:teal1,   "NONE",  "NONE")
+  highlight! link sqlOperator NebulaOperator
+  highlight! link sqlVariable NebulaVariable
+  highlight! link sqlFunction NebulaFunction
 
   " ── Python ─────────────────────────────────────────────────
   call s:hi("pythonStatement",     s:amber1,  "NONE", "bold")
   call s:hi("pythonBuiltin",       s:teal0,   "NONE", "NONE")
-  call s:hi("pythonFunction",      s:teal1,   "NONE", "NONE")
+  highlight! link pythonFunction NebulaFunction
   call s:hi("pythonDecorator",     s:sienna1, "NONE", "italic")
-  call s:hi("pythonDecoratorName", s:amber0,  "NONE", "italic")
+  highlight! link pythonDecoratorName NebulaDecorator
   call s:hi("pythonClass",         s:jade1,   "NONE", "bold")
   call s:hi("pythonImport",        s:amber1,  "NONE", "bold")
   call s:hi("pythonException",     s:rose0,   "NONE", "bold")
   call s:hi("pythonSelf",          s:sienna1, "NONE", "italic")
   call s:hi("pythonDot",           s:fg2,     "NONE", "NONE")
-  call s:hi("pythonString",        s:jade0,   "NONE", "NONE")
-  call s:hi("pythonNumber",        s:olive0,  "NONE", "NONE")
+  highlight! link pythonString NebulaString
+  highlight! link pythonNumber NebulaConstant
   call s:hi("pythonBoolean",       s:olive1,  "NONE", "bold")
   call s:hi("pythonNone",          s:olive1,  "NONE", "bold")
-  call s:hi("pythonOperator",      s:sienna0, "NONE", "NONE")
+  highlight! link pythonOperator NebulaOperator
   call s:hi("pythonComment",       s:fg2,     "NONE", "italic")
   call s:hi("pythonTodo",          s:amber1,  s:bg2,  "bold,italic")
   call s:hi("pythonStrFormat",     s:sienna1, "NONE", "NONE")
-  call s:hi("pythonFString",       s:jade0,   "NONE", "NONE")
+  highlight! link pythonFString NebulaString
 
   " ── JavaScript ─────────────────────────────────────────────
-  call s:hi("javaScriptFunction",    s:teal1,   "NONE", "NONE")
-  call s:hi("javaScriptIdentifier",  s:var0,    "NONE", "NONE")
-  call s:hi("javaScriptOperator",    s:sienna0, "NONE", "NONE")
+  highlight! link javaScriptFunction NebulaFunction
+  highlight! link javaScriptIdentifier NebulaVariable
+  highlight! link javaScriptOperator NebulaOperator
   call s:hi("javaScriptMember",      s:teal1,   "NONE", "NONE")
-  call s:hi("javaScriptType",        s:jade1,   "NONE", "NONE")
+  highlight! link javaScriptType NebulaType
   call s:hi("javaScriptNull",        s:olive1,  "NONE", "bold")
-  call s:hi("javaScriptNumber",      s:olive0,  "NONE", "NONE")
+  highlight! link javaScriptNumber NebulaConstant
   call s:hi("javaScriptRegexpString",s:sienna1, "NONE", "NONE")
   call s:hi("javaScriptTemplateVar", s:sienna1, "NONE", "NONE")
   call s:hi("javaScriptBraces",      s:sienna1, "NONE", "NONE")
@@ -303,10 +314,10 @@ endif
   call s:hi("jsExportDefault",       s:amber1,  "NONE", "bold")
   call s:hi("jsTemplateBraces",      s:sienna1, "NONE", "bold")
   call s:hi("jsObjectKey",           s:teal0,   "NONE", "NONE")
-  call s:hi("jsFuncCall",            s:teal1,   "NONE", "NONE")
-  call s:hi("jsFuncName",            s:teal1,   "NONE", "NONE")
-  call s:hi("jsVariableDef",         s:var0,    "NONE", "NONE")
-  call s:hi("jsOperator",            s:sienna0, "NONE", "NONE")
+  highlight! link jsFuncCall NebulaFunction
+  highlight! link jsFuncName NebulaFunction
+  highlight! link jsVariableDef NebulaVariable
+  highlight! link jsOperator NebulaOperator
   call s:hi("jsThis",                s:sienna1, "NONE", "italic")
   call s:hi("jsImport",              s:amber1,  "NONE", "bold")
   call s:hi("jsFrom",                s:amber0,  "NONE", "bold")
@@ -314,9 +325,9 @@ endif
   call s:hi("jsFuncArgs",            s:fg1,     "NONE", "italic")
 
   " Alternate JS syntax group spellings used by some runtime/plugins.
-  call s:hi("javascriptFunction",    s:teal1,   "NONE", "NONE")
-  call s:hi("javascriptIdentifier",  s:var0,    "NONE", "NONE")
-  call s:hi("javascriptOperator",    s:sienna0, "NONE", "NONE")
+  highlight! link javascriptFunction NebulaFunction
+  highlight! link javascriptIdentifier NebulaVariable
+  highlight! link javascriptOperator NebulaOperator
   call s:hi("javascriptMember",      s:teal1,   "NONE", "NONE")
   call s:hi("javascriptBraces",      s:sienna1, "NONE", "NONE")
   call s:hi("javascriptParens",      s:sienna1, "NONE", "NONE")
@@ -324,18 +335,18 @@ endif
   " ── PHP ────────────────────────────────────────────────────
   call s:hi("phpKeyword",        s:amber1,  "NONE", "bold")
   call s:hi("phpVarSelector",    s:sienna1, "NONE", "NONE")
-  call s:hi("phpIdentifier",     s:var0,     "NONE", "NONE")
-  call s:hi("phpFunctions",      s:teal1,   "NONE", "NONE")
+  highlight! link phpIdentifier NebulaVariable
+  highlight! link phpFunctions NebulaFunction
   call s:hi("phpClasses",        s:jade1,   "NONE", "bold")
   call s:hi("phpClass",          s:jade1,   "NONE", "bold")
-  call s:hi("phpType",           s:jade1,   "NONE", "NONE")
+  highlight! link phpType NebulaType
   call s:hi("phpStructure",      s:jade1,   "NONE", "bold")
   call s:hi("phpException",      s:rose0,   "NONE", "bold")
   call s:hi("phpBoolean",        s:olive1,  "NONE", "bold")
-  call s:hi("phpNumber",         s:olive0,  "NONE", "NONE")
-  call s:hi("phpStringSingle",   s:jade0,   "NONE", "NONE")
-  call s:hi("phpStringDouble",   s:jade0,   "NONE", "NONE")
-  call s:hi("phpOperator",       s:sienna0, "NONE", "NONE")
+  highlight! link phpNumber NebulaConstant
+  highlight! link phpStringSingle NebulaString
+  highlight! link phpStringDouble NebulaString
+  highlight! link phpOperator NebulaOperator
   call s:hi("phpMemberSelector", s:fg2,     "NONE", "NONE")
   call s:hi("phpComment",        s:fg2,     "NONE", "italic")
   call s:hi("phpDocComment",     s:fg2,     "NONE", "italic")
@@ -348,7 +359,7 @@ endif
   call s:hi("htmlTagName",        s:teal0,   "NONE", "bold")
   call s:hi("htmlSpecialTagName", s:amber1,  "NONE", "bold")
   call s:hi("htmlArg",            s:amber0,  "NONE", "NONE")
-  call s:hi("htmlString",         s:jade0,   "NONE", "NONE")
+  highlight! link htmlString NebulaString
   call s:hi("htmlValue",          s:jade0,   "NONE", "NONE")
   call s:hi("htmlComment",        s:fg2,     "NONE", "italic")
   call s:hi("htmlCommentPart",    s:fg2,     "NONE", "italic")
@@ -368,9 +379,9 @@ endif
   call s:hi("cssAttr",            s:fg0,     "NONE", "NONE")
   call s:hi("cssColor",           s:olive0,  "NONE", "NONE")
   call s:hi("cssValueLength",     s:olive0,  "NONE", "NONE")
-  call s:hi("cssValueNumber",     s:olive0,  "NONE", "NONE")
-  call s:hi("cssFunction",        s:teal1,   "NONE", "NONE")
-  call s:hi("cssFunctionName",    s:teal1,   "NONE", "NONE")
+  highlight! link cssValueNumber NebulaConstant
+  highlight! link cssFunction NebulaFunction
+  highlight! link cssFunctionName NebulaFunction
   call s:hi("cssUnit",            s:sienna1, "NONE", "NONE")
   call s:hi("cssComment",         s:fg2,     "NONE", "italic")
   call s:hi("cssImportant",       s:rose0,   "NONE", "bold")
@@ -381,8 +392,8 @@ endif
 
   " ── JSON ────────────────────────────────────────────────────
   call s:hi("jsonKeyword",        s:teal0,   "NONE", "NONE")
-  call s:hi("jsonString",         s:jade0,   "NONE", "NONE")
-  call s:hi("jsonNumber",         s:olive0,  "NONE", "NONE")
+  highlight! link jsonString NebulaString
+  highlight! link jsonNumber NebulaConstant
   call s:hi("jsonBoolean",        s:olive1,  "NONE", "bold")
   call s:hi("jsonNull",           s:olive1,  "NONE", "bold")
   call s:hi("jsonBraces",         s:fg1,     "NONE", "NONE")
@@ -392,7 +403,7 @@ endif
   call s:hi("dosiniHeader",       s:amber1,  "NONE", "bold")
   call s:hi("dosiniLabel",        s:teal0,   "NONE", "NONE")
   call s:hi("dosiniValue",        s:jade0,   "NONE", "NONE")
-  call s:hi("dosiniNumber",       s:olive0,  "NONE", "NONE")
+  highlight! link dosiniNumber NebulaConstant
   call s:hi("dosiniComment",      s:fg2,     "NONE", "italic")
 
   " ── Markdown ────────────────────────────────────────────────
@@ -419,16 +430,16 @@ endif
   " ── Pascal ──────────────────────────────────────────────────
   call s:hi("pascalKeyword",    s:amber1,  "NONE", "bold")
   call s:hi("pascalStatement",  s:amber1,  "NONE", "bold")
-  call s:hi("pascalType",       s:jade1,   "NONE", "NONE")
-  call s:hi("pascalString",     s:jade0,   "NONE", "NONE")
-  call s:hi("pascalNumber",     s:olive0,  "NONE", "NONE")
-  call s:hi("pascalFloat",      s:olive0,  "NONE", "NONE")
+  highlight! link pascalType NebulaType
+  highlight! link pascalString NebulaString
+  highlight! link pascalNumber NebulaConstant
+  highlight! link pascalFloat NebulaConstant
   call s:hi("pascalBoolean",    s:olive1,  "NONE", "bold")
-  call s:hi("pascalIdentifier", s:var0,    "NONE", "NONE")
-  call s:hi("pascalVariable",   s:var0,    "NONE", "NONE")
+  highlight! link pascalIdentifier NebulaVariable
+  highlight! link pascalVariable NebulaVariable
   highlight! link pascalParam NebulaParameter
-  call s:hi("pascalOperator",   s:sienna0, "NONE", "NONE")
-  call s:hi("pascalFunction",   s:teal1,   "NONE", "NONE")
+  highlight! link pascalOperator NebulaOperator
+  highlight! link pascalFunction NebulaFunction
   call s:hi("pascalPredefined", s:teal0,   "NONE", "NONE")
   call s:hi("pascalComment",    s:fg2,     "NONE", "italic")
   call s:hi("pascalTodo",       s:amber1,  s:bg2,  "bold,italic")
@@ -456,21 +467,21 @@ endif
 
   " Functions
   call s:hi("vimFunction",       s:teal1,   "NONE", "bold")
-  call s:hi("vimUserFunc",       s:teal1,   "NONE", "NONE")
+  highlight! link vimUserFunc NebulaFunction
   call s:hi("vimFuncName",       s:teal1,   "NONE", "bold")
-  call s:hi("vimFuncVar",        s:var0,    "NONE", "NONE")
+  highlight! link vimFuncVar NebulaVariable
   call s:hi("vimFuncSID",        s:sienna1, "NONE", "NONE")
   call s:hi("vimFuncBody",       s:fg0,     "NONE", "NONE")
   call s:hi("vimEndfunction",    s:amber1,  "NONE", "bold")
   call s:hi("vimFuncKey",        s:amber1,  "NONE", "bold")
   call s:hi("vimBuiltinFunc",    s:teal0,   "NONE", "NONE")
-  call s:hi("vimFunc",           s:teal1,   "NONE", "NONE")
+  highlight! link vimFunc NebulaFunction
   call s:hi("vimCallParen",      s:fg1,     "NONE", "NONE")
 
   " Variables & scope
-  call s:hi("vimVar",            s:var0,    "NONE", "NONE")
+  highlight! link vimVar NebulaVariable
   call s:hi("vimScriptFuncName", s:teal1,   "NONE", "bold")
-  call s:hi("vimEnvVar",         s:var0,    "NONE", "NONE")
+  highlight! link vimEnvVar NebulaVariable
   call s:hi("vimRegister",       s:sienna1, "NONE", "NONE")
 
   " Options
@@ -493,10 +504,10 @@ endif
   call s:hi("vimHighlight",      s:amber1,  "NONE", "bold")
 
   " Strings & numbers
-  call s:hi("vimString",         s:jade0,   "NONE", "NONE")
-  call s:hi("vimStringCont",     s:jade0,   "NONE", "NONE")
-  call s:hi("vimNumber",         s:olive0,  "NONE", "NONE")
-  call s:hi("vimFloat",          s:olive0,  "NONE", "NONE")
+  highlight! link vimString NebulaString
+  highlight! link vimStringCont NebulaString
+  highlight! link vimNumber NebulaConstant
+  highlight! link vimFloat NebulaConstant
 
   " Operators & syntax
   call s:hi("vimOper",           s:sienna0, "NONE", "NONE")
@@ -585,23 +596,23 @@ endif
   call s:hi("cTodo",             s:amber1,  s:bg2,  "bold,italic")
   call s:hi("cSpecial",          s:sienna1, "NONE", "NONE")
   call s:hi("cFormat",           s:sienna1, "NONE", "NONE")
-  call s:hi("cString",           s:jade0,   "NONE", "NONE")
-  call s:hi("cCppString",        s:jade0,   "NONE", "NONE")
-  call s:hi("cCharacter",        s:jade0,   "NONE", "NONE")
+  highlight! link cString NebulaString
+  highlight! link cCppString NebulaString
+  highlight! link cCharacter NebulaString
   call s:hi("cSpecialCharacter", s:sienna1, "NONE", "NONE")
-  call s:hi("cNumber",           s:olive0,  "NONE", "NONE")
-  call s:hi("cFloat",            s:olive0,  "NONE", "NONE")
+  highlight! link cNumber NebulaConstant
+  highlight! link cFloat NebulaConstant
   call s:hi("cOctal",            s:olive0,  "NONE", "NONE")
   call s:hi("cOctalZero",        s:olive1,  "NONE", "bold")
-  call s:hi("cType",             s:jade1,   "NONE", "NONE")
+  highlight! link cType NebulaType
   call s:hi("cStorageClass",     s:jade1,   "NONE", "bold")
-  call s:hi("cStructure",        s:jade1,   "NONE", "NONE")
+  highlight! link cStructure NebulaType
   call s:hi("cTypedef",          s:jade1,   "NONE", "italic")
-  call s:hi("cIdentifier",       s:var0,    "NONE", "NONE")
-  call s:hi("cVariable",         s:var0,    "NONE", "NONE")
-  call s:hi("cFunction",         s:teal1,   "NONE", "NONE")
-  call s:hi("cFunctionCall",     s:teal1,   "NONE", "NONE")
-  call s:hi("cOperator",         s:sienna0, "NONE", "NONE")
+  highlight! link cIdentifier NebulaVariable
+  highlight! link cVariable NebulaVariable
+  highlight! link cFunction NebulaFunction
+  highlight! link cFunctionCall NebulaFunction
+  highlight! link cOperator NebulaOperator
   call s:hi("cInclude",          s:teal0,   "NONE", "NONE")
   call s:hi("cPreCondit",        s:amber0,  "NONE", "NONE")
   call s:hi("cDefine",           s:amber0,  "NONE", "bold")
@@ -615,31 +626,31 @@ endif
   " ── C++ ─────────────────────────────────────────────────────
   call s:hi("cppStatement",      s:amber1,  "NONE", "bold")
   call s:hi("cppAccess",         s:amber1,  "NONE", "bold")
-  call s:hi("cppType",           s:jade1,   "NONE", "NONE")
+  highlight! link cppType NebulaType
   call s:hi("cppExceptions",     s:rose0,   "NONE", "bold")
-  call s:hi("cppOperator",       s:sienna0, "NONE", "NONE")
+  highlight! link cppOperator NebulaOperator
   call s:hi("cppCast",           s:teal0,   "NONE", "bold")
   call s:hi("cppStorageClass",   s:jade1,   "NONE", "bold")
-  call s:hi("cppStructure",      s:jade1,   "NONE", "NONE")
+  highlight! link cppStructure NebulaType
   call s:hi("cppBoolean",        s:olive1,  "NONE", "bold")
-  call s:hi("cppNumber",         s:olive0,  "NONE", "NONE")
-  call s:hi("cppString",         s:jade0,   "NONE", "NONE")
-  call s:hi("cppRawString",      s:jade0,   "NONE", "NONE")
+  highlight! link cppNumber NebulaConstant
+  highlight! link cppString NebulaString
+  highlight! link cppRawString NebulaString
   call s:hi("cppNamespace",      s:teal1,   "NONE", "bold")
   call s:hi("cppTemplate",       s:teal0,   "NONE", "NONE")
   call s:hi("cppTemplateArg",    s:jade1,   "NONE", "NONE")
-  call s:hi("cppIdentifier",     s:var0,    "NONE", "NONE")
-  call s:hi("cppVariable",       s:var0,    "NONE", "NONE")
-  call s:hi("cppFunction",       s:teal1,   "NONE", "NONE")
-  call s:hi("cppFunctionName",   s:teal1,   "NONE", "NONE")
-  call s:hi("cppFunctionCall",   s:teal1,   "NONE", "NONE")
-  call s:hi("cppMember",         s:teal0,   "NONE", "NONE")
+  highlight! link cppIdentifier NebulaVariable
+  highlight! link cppVariable NebulaVariable
+  highlight! link cppFunction NebulaFunction
+  highlight! link cppFunctionName NebulaFunction
+  highlight! link cppFunctionCall NebulaFunction
+  highlight! link cppMember NebulaMember
   call s:hi("cppMinMax",         s:sienna0, "NONE", "NONE")
   call s:hi("cppModifier",       s:amber0,  "NONE", "NONE")
   call s:hi("cppConstant",       s:olive1,  "NONE", "bold")
   call s:hi("cppSTLnamespace",   s:teal1,   "NONE", "italic")
-  call s:hi("cppSTLtype",        s:jade1,   "NONE", "NONE")
-  call s:hi("cppSTLfunction",    s:teal1,   "NONE", "NONE")
+  highlight! link cppSTLtype NebulaType
+  highlight! link cppSTLfunction NebulaFunction
   call s:hi("cppSTLconstant",    s:olive1,  "NONE", "bold")
   call s:hi("cppSTLexception",   s:rose0,   "NONE", "NONE")
   call s:hi("cppSTLiterator",    s:teal0,   "NONE", "italic")
@@ -653,14 +664,14 @@ endif
   call s:hi("javaClassDecl",       s:amber1,  "NONE", "bold")
   call s:hi("javaScopeDecl",       s:amber1,  "NONE", "bold")
   call s:hi("javaStorageClass",    s:jade1,   "NONE", "bold")
-  call s:hi("javaType",            s:jade1,   "NONE", "NONE")
+  highlight! link javaType NebulaType
   call s:hi("javaTypedef",         s:jade1,   "NONE", "italic")
-  call s:hi("javaOperator",        s:sienna0, "NONE", "NONE")
+  highlight! link javaOperator NebulaOperator
   call s:hi("javaBoolean",         s:olive1,  "NONE", "bold")
-  call s:hi("javaNumber",          s:olive0,  "NONE", "NONE")
-  call s:hi("javaFloat",           s:olive0,  "NONE", "NONE")
-  call s:hi("javaString",          s:jade0,   "NONE", "NONE")
-  call s:hi("javaCharacter",       s:jade0,   "NONE", "NONE")
+  highlight! link javaNumber NebulaConstant
+  highlight! link javaFloat NebulaConstant
+  highlight! link javaString NebulaString
+  highlight! link javaCharacter NebulaString
   call s:hi("javaSpecialChar",     s:sienna1, "NONE", "NONE")
   call s:hi("javaComment",         s:fg2,     "NONE", "italic")
   call s:hi("javaDocComment",      s:fg2,     "NONE", "italic")
@@ -669,7 +680,7 @@ endif
   call s:hi("javaLineComment",     s:fg2,     "NONE", "italic")
   call s:hi("javaException",       s:rose0,   "NONE", "bold")
   call s:hi("javaMethodDecl",      s:teal1,   "NONE", "bold")
-  call s:hi("javaFuncDef",         s:teal1,   "NONE", "NONE")
+  highlight! link javaFuncDef NebulaFunction
   call s:hi("javaLambdaDef",       s:sienna0, "NONE", "bold")
   call s:hi("javaConstant",        s:olive1,  "NONE", "bold")
   call s:hi("javaNull",            s:olive1,  "NONE", "bold")
@@ -686,7 +697,7 @@ endif
   call s:hi("rustConditional",     s:amber1,  "NONE", "bold")
   call s:hi("rustRepeat",          s:amber1,  "NONE", "bold")
   call s:hi("rustTypedef",         s:jade1,   "NONE", "italic")
-  call s:hi("rustStructure",       s:jade1,   "NONE", "NONE")
+  highlight! link rustStructure NebulaType
   call s:hi("rustModPath",         s:teal0,   "NONE", "NONE")
   call s:hi("rustModPathSep",      s:fg2,     "NONE", "NONE")
   call s:hi("rustSelf",            s:sienna1, "NONE", "italic")
@@ -700,12 +711,12 @@ endif
   call s:hi("rustDeriveTrait",     s:teal0,   "NONE", "italic")
   call s:hi("rustEnum",            s:jade1,   "NONE", "bold")
   call s:hi("rustEnumVariant",     s:jade0,   "NONE", "NONE")
-  call s:hi("rustString",          s:jade0,   "NONE", "NONE")
-  call s:hi("rustCharacter",       s:jade0,   "NONE", "NONE")
-  call s:hi("rustNumber",          s:olive0,  "NONE", "NONE")
-  call s:hi("rustFloat",           s:olive0,  "NONE", "NONE")
+  highlight! link rustString NebulaString
+  highlight! link rustCharacter NebulaString
+  highlight! link rustNumber NebulaConstant
+  highlight! link rustFloat NebulaConstant
   call s:hi("rustBoolean",         s:olive1,  "NONE", "bold")
-  call s:hi("rustOperator",        s:sienna0, "NONE", "NONE")
+  highlight! link rustOperator NebulaOperator
   call s:hi("rustArrowCharacter",  s:sienna0, "NONE", "bold")
   call s:hi("rustFatArrow",        s:sienna0, "NONE", "bold")
   call s:hi("rustQuestionMark",    s:rose0,   "NONE", "bold")
@@ -716,12 +727,12 @@ endif
   call s:hi("rustAttribute",       s:sienna1, "NONE", "italic")
   call s:hi("rustDerive",          s:sienna1, "NONE", "italic")
   call s:hi("rustStorage",         s:jade1,   "NONE", "bold")
-  call s:hi("rustType",            s:jade1,   "NONE", "NONE")
+  highlight! link rustType NebulaType
   call s:hi("rustSigil",           s:sienna1, "NONE", "bold")
   call s:hi("rustEscape",          s:sienna1, "NONE", "NONE")
   call s:hi("rustTodo",            s:amber1,  s:bg2,  "bold,italic")
-  call s:hi("rustFuncName",        s:teal1,   "NONE", "NONE")
-  call s:hi("rustFuncCall",        s:teal1,   "NONE", "NONE")
+  highlight! link rustFuncName NebulaFunction
+  highlight! link rustFuncCall NebulaFunction
   call s:hi("rustExternCrate",     s:amber1,  "NONE", "bold")
   call s:hi("rustUnsafeKeyword",   s:rose0,   "NONE", "bold,italic")
   call s:hi("rustImplKeyword",     s:amber1,  "NONE", "bold")
@@ -739,28 +750,28 @@ endif
   call s:hi("goImport",            s:teal0,   "NONE", "NONE")
   call s:hi("goVarKeyword",         s:amber0,  "NONE", "bold")
   call s:hi("goConst",             s:amber0,  "NONE", "bold")
-  call s:hi("goType",              s:jade1,   "NONE", "NONE")
+  highlight! link goType NebulaType
   call s:hi("goSignedInts",        s:jade1,   "NONE", "NONE")
   call s:hi("goUnsignedInts",      s:jade1,   "NONE", "NONE")
   call s:hi("goFloats",            s:jade1,   "NONE", "NONE")
-  call s:hi("goTypeName",          s:jade1,   "NONE", "NONE")
+  highlight! link goTypeName NebulaType
   call s:hi("goTypeDecl",          s:jade1,   "NONE", "bold")
   call s:hi("goReceiverType",      s:jade1,   "NONE", "italic")
-  call s:hi("goFunctionCall",      s:teal1,   "NONE", "NONE")
-  call s:hi("goMethodCall",        s:teal1,   "NONE", "NONE")
+  highlight! link goFunctionCall NebulaFunction
+  highlight! link goMethodCall NebulaFunction
   call s:hi("goBuiltins",          s:teal0,   "NONE", "NONE")
-  call s:hi("goString",            s:jade0,   "NONE", "NONE")
-  call s:hi("goRawString",         s:jade0,   "NONE", "NONE")
-  call s:hi("goCharacter",         s:jade0,   "NONE", "NONE")
-  call s:hi("goNumber",            s:olive0,  "NONE", "NONE")
-  call s:hi("goFloat",             s:olive0,  "NONE", "NONE")
+  highlight! link goString NebulaString
+  highlight! link goRawString NebulaString
+  highlight! link goCharacter NebulaString
+  highlight! link goNumber NebulaConstant
+  highlight! link goFloat NebulaConstant
   call s:hi("goBoolean",           s:olive1,  "NONE", "bold")
-  call s:hi("goOperator",          s:sienna0, "NONE", "NONE")
+  highlight! link goOperator NebulaOperator
   call s:hi("goPointerOperator",   s:sienna1, "NONE", "bold")
   call s:hi("goInterface",         s:teal0,   "NONE", "bold")
   call s:hi("goStruct",            s:jade1,   "NONE", "bold")
   call s:hi("goDeclaration",       s:amber1,  "NONE", "bold")
-  call s:hi("goDeclType",          s:jade1,   "NONE", "NONE")
+  highlight! link goDeclType NebulaType
   call s:hi("goComment",           s:fg2,     "NONE", "italic")
   call s:hi("goTodo",              s:amber1,  s:bg2,  "bold,italic")
   call s:hi("goFormatSpecifier",   s:sienna1, "NONE", "NONE")
@@ -777,16 +788,16 @@ endif
   call s:hi("yamlDocumentEnd",     s:fg2,     "NONE", "bold")
   call s:hi("yamlDirective",       s:amber0,  "NONE", "NONE")
   call s:hi("yamlNodeTag",         s:teal0,   "NONE", "italic")
-  call s:hi("yamlString",          s:jade0,   "NONE", "NONE")
+  highlight! link yamlString NebulaString
   call s:hi("yamlPlainScalar",     s:fg0,     "NONE", "NONE")
-  call s:hi("yamlInteger",         s:olive0,  "NONE", "NONE")
-  call s:hi("yamlFloat",           s:olive0,  "NONE", "NONE")
+  highlight! link yamlInteger NebulaConstant
+  highlight! link yamlFloat NebulaConstant
   call s:hi("yamlBool",            s:olive1,  "NONE", "bold")
   call s:hi("yamlNull",            s:olive1,  "NONE", "bold")
   call s:hi("yamlComment",         s:fg2,     "NONE", "italic")
   call s:hi("yamlBlockMappingKey", s:amber1,  "NONE", "bold")
   call s:hi("yamlFlowMappingKey",  s:amber0,  "NONE", "NONE")
-  call s:hi("yamlFlowString",      s:jade0,   "NONE", "NONE")
+  highlight! link yamlFlowString NebulaString
   call s:hi("yamlFlowStringDelim", s:jade1,   "NONE", "NONE")
   call s:hi("yamlBlockScalar",     s:jade0,   "NONE", "NONE")
   call s:hi("yamlBlockScalarHeader", s:sienna1, "NONE", "NONE")
@@ -801,13 +812,13 @@ endif
   call s:hi("lispAtomMark",        s:sienna1, "NONE", "bold")
   call s:hi("lispList",            s:fg0,     "NONE", "NONE")
   call s:hi("lispFunc",            s:teal1,   "NONE", "bold")
-  call s:hi("lispVar",             s:var0,    "NONE", "NONE")
-  call s:hi("lispString",          s:jade0,   "NONE", "NONE")
-  call s:hi("lispNumber",          s:olive0,  "NONE", "NONE")
-  call s:hi("lispFloat",           s:olive0,  "NONE", "NONE")
+  highlight! link lispVar NebulaVariable
+  highlight! link lispString NebulaString
+  highlight! link lispNumber NebulaConstant
+  highlight! link lispFloat NebulaConstant
   call s:hi("lispSpecial",         s:sienna1, "NONE", "NONE")
   call s:hi("lispSpecialForm",     s:amber1,  "NONE", "bold")
-  call s:hi("lispOperator",        s:sienna0, "NONE", "NONE")
+  highlight! link lispOperator NebulaOperator
   call s:hi("lispBarSymbol",       s:sienna0, "NONE", "NONE")
   call s:hi("lispComment",         s:fg2,     "NONE", "italic")
   call s:hi("lispParen",           s:fg2,     "NONE", "NONE")
@@ -828,13 +839,13 @@ endif
   call s:hi("schemeCond",          s:amber1,  "NONE", "bold")
   call s:hi("schemeAnd",           s:amber1,  "NONE", "bold")
   call s:hi("schemeOr",            s:amber1,  "NONE", "bold")
-  call s:hi("schemeIdentifier",    s:var0,     "NONE", "NONE")
-  call s:hi("schemeVariable",      s:var0,    "NONE", "NONE")
-  call s:hi("schemeOperator",      s:sienna0, "NONE", "NONE")
-  call s:hi("schemeString",        s:jade0,   "NONE", "NONE")
-  call s:hi("schemeCharacter",     s:jade0,   "NONE", "NONE")
-  call s:hi("schemeNumber",        s:olive0,  "NONE", "NONE")
-  call s:hi("schemeFloat",         s:olive0,  "NONE", "NONE")
+  highlight! link schemeIdentifier NebulaVariable
+  highlight! link schemeVariable NebulaVariable
+  highlight! link schemeOperator NebulaOperator
+  highlight! link schemeString NebulaString
+  highlight! link schemeCharacter NebulaString
+  highlight! link schemeNumber NebulaConstant
+  highlight! link schemeFloat NebulaConstant
   call s:hi("schemeBoolean",       s:olive1,  "NONE", "bold")
   call s:hi("schemeSymbol",        s:teal0,   "NONE", "NONE")
   call s:hi("schemeParen",         s:fg2,     "NONE", "NONE")
@@ -889,14 +900,14 @@ endif
   " ── TypeScript ──────────────────────────────────────────────
   " (Extends JS — adds type-specific groups)
   call s:hi("typescriptKeyword",          s:amber1,  "NONE", "bold")
-  call s:hi("typescriptOperator",         s:sienna0, "NONE", "NONE")
-  call s:hi("typescriptIdentifier",       s:var0,    "NONE", "NONE")
-  call s:hi("typescriptVariable",         s:var0,    "NONE", "NONE")
-  call s:hi("typescriptVariableDeclaration", s:var0, "NONE", "NONE")
-  call s:hi("typescriptType",             s:jade1,   "NONE", "NONE")
-  call s:hi("typescriptTypeBracket",      s:jade1,   "NONE", "NONE")
-  call s:hi("typescriptTypeAnnotation",   s:jade1,   "NONE", "NONE")
-  call s:hi("typescriptTypeReference",    s:jade1,   "NONE", "NONE")
+  highlight! link typescriptOperator NebulaOperator
+  highlight! link typescriptIdentifier NebulaVariable
+  highlight! link typescriptVariable NebulaVariable
+  highlight! link typescriptVariableDeclaration NebulaVariable
+  highlight! link typescriptType NebulaType
+  highlight! link typescriptTypeBracket NebulaType
+  highlight! link typescriptTypeAnnotation NebulaType
+  highlight! link typescriptTypeReference NebulaType
   call s:hi("typescriptTypeCast",         s:jade1,   "NONE", "italic")
   call s:hi("typescriptTypeParameter",    s:jade1,   "NONE", "italic")
   call s:hi("typescriptInterfaceName",    s:teal0,   "NONE", "bold")
@@ -908,24 +919,24 @@ endif
   call s:hi("typescriptClassHeritage",    s:jade1,   "NONE", "italic")
   call s:hi("typescriptExport",           s:amber1,  "NONE", "bold")
   call s:hi("typescriptImport",           s:amber1,  "NONE", "bold")
-  call s:hi("typescriptFuncName",         s:teal1,   "NONE", "NONE")
-  call s:hi("typescriptFuncType",         s:jade1,   "NONE", "NONE")
+  highlight! link typescriptFuncName NebulaFunction
+  highlight! link typescriptFuncType NebulaType
   call s:hi("typescriptArrowFunc",        s:sienna0, "NONE", "bold")
   highlight! link typescriptArrowFuncArg NebulaParameter
   call s:hi("typescriptMember",           s:teal1,   "NONE", "NONE")
   call s:hi("typescriptAccessibilityModifier", s:amber0, "NONE", "bold")
   call s:hi("typescriptReadonlyModifier", s:amber0,  "NONE", "bold")
   call s:hi("typescriptDecorator",        s:sienna1, "NONE", "italic")
-  call s:hi("typescriptString",           s:jade0,   "NONE", "NONE")
+  highlight! link typescriptString NebulaString
   call s:hi("typescriptTemplate",         s:jade0,   "NONE", "NONE")
-  call s:hi("typescriptStringS",          s:jade0,   "NONE", "NONE")
-  call s:hi("typescriptNumber",           s:olive0,  "NONE", "NONE")
+  highlight! link typescriptStringS NebulaString
+  highlight! link typescriptNumber NebulaConstant
   call s:hi("typescriptBoolean",          s:olive1,  "NONE", "bold")
   call s:hi("typescriptNull",             s:olive1,  "NONE", "bold")
   call s:hi("typescriptUndefined",        s:olive1,  "NONE", "bold")
   call s:hi("typescriptComment",          s:fg2,     "NONE", "italic")
   call s:hi("typescriptLineComment",      s:fg2,     "NONE", "italic")
-  call s:hi("typescriptFuncCall",         s:teal1,   "NONE", "NONE")
+  highlight! link typescriptFuncCall NebulaFunction
   call s:hi("typescriptProp",             s:teal0,   "NONE", "NONE")
   call s:hi("typescriptObjectLabel",      s:teal0,   "NONE", "NONE")
   highlight! link typescriptParameter NebulaParameter
@@ -939,21 +950,21 @@ endif
   call s:hi("shLoop",             s:amber1,  "NONE", "bold")
   call s:hi("shFunction",         s:teal1,   "NONE", "bold")
   call s:hi("shFunctionKey",      s:teal1,   "NONE", "bold")
-  call s:hi("shFunctionOne",      s:teal1,   "NONE", "NONE")
-  call s:hi("shVariable",         s:var0,    "NONE", "NONE")
+  highlight! link shFunctionOne NebulaFunction
+  highlight! link shVariable NebulaVariable
   call s:hi("shSetList",          s:var0,    "NONE", "NONE")
   call s:hi("shDerefSimple",      s:var0,    "NONE", "NONE")
   call s:hi("shDerefVar",         s:var0,    "NONE", "bold")
   call s:hi("shDerefSpecial",     s:sienna1, "NONE", "bold")
   call s:hi("shDerefOff",         s:sienna1, "NONE", "NONE")
-  call s:hi("shOperator",         s:sienna0, "NONE", "NONE")
+  highlight! link shOperator NebulaOperator
   call s:hi("shParen",            s:fg1,     "NONE", "NONE")
   call s:hi("shArithmetic",       s:sienna0, "NONE", "NONE")
-  call s:hi("shString",           s:jade0,   "NONE", "NONE")
+  highlight! link shString NebulaString
   call s:hi("shSingleQuote",      s:jade0,   "NONE", "NONE")
   call s:hi("shDoubleQuote",      s:jade0,   "NONE", "NONE")
   call s:hi("shStringSpecial",    s:sienna1, "NONE", "NONE")
-  call s:hi("shNumber",           s:olive0,  "NONE", "NONE")
+  highlight! link shNumber NebulaConstant
   call s:hi("shComment",          s:fg2,     "NONE", "italic")
   call s:hi("shTodo",             s:amber1,  s:bg2,  "bold,italic")
   call s:hi("shExpr",             s:fg0,     "NONE", "NONE")
@@ -981,18 +992,18 @@ endif
   call s:hi("ps1Statement",       s:amber1,  "NONE", "bold")
   call s:hi("ps1Conditional",     s:amber1,  "NONE", "bold")
   call s:hi("ps1Repeat",          s:amber1,  "NONE", "bold")
-  call s:hi("ps1Variable",        s:var0,    "NONE", "NONE")
+  highlight! link ps1Variable NebulaVariable
   call s:hi("ps1Boolean",         s:olive1,  "NONE", "bold")
-  call s:hi("ps1Number",          s:olive0,  "NONE", "NONE")
-  call s:hi("ps1String",          s:jade0,   "NONE", "NONE")
+  highlight! link ps1Number NebulaConstant
+  highlight! link ps1String NebulaString
   call s:hi("ps1StringDelimiter", s:jade1,   "NONE", "NONE")
-  call s:hi("ps1HereString",      s:jade0,   "NONE", "NONE")
-  call s:hi("ps1Type",            s:jade1,   "NONE", "NONE")
-  call s:hi("ps1TypeBracket",     s:jade1,   "NONE", "NONE")
+  highlight! link ps1HereString NebulaString
+  highlight! link ps1Type NebulaType
+  highlight! link ps1TypeBracket NebulaType
   call s:hi("ps1Function",        s:teal1,   "NONE", "bold")
   call s:hi("ps1FunctionInvocation", s:teal1,"NONE", "NONE")
   call s:hi("ps1CommandName",     s:teal0,   "NONE", "NONE")
-  call s:hi("ps1Operator",        s:sienna0, "NONE", "NONE")
+  highlight! link ps1Operator NebulaOperator
   call s:hi("ps1Comment",         s:fg2,     "NONE", "italic")
   call s:hi("ps1CommentDoc",      s:fg2,     "NONE", "italic")
   call s:hi("ps1Escape",          s:sienna1, "NONE", "NONE")
@@ -1007,18 +1018,18 @@ endif
   call s:hi("luaRepeat",          s:amber1,  "NONE", "bold")
   call s:hi("luaLabel",           s:amber0,  "NONE", "bold")
   call s:hi("luaIn",              s:amber0,  "NONE", "bold")
-  call s:hi("luaOperator",        s:sienna0, "NONE", "NONE")
-  call s:hi("luaSymbolOperator",  s:sienna0, "NONE", "NONE")
-  call s:hi("luaFunction",        s:teal1,   "NONE", "NONE")
-  call s:hi("luaFunc",            s:teal1,   "NONE", "NONE")
-  call s:hi("luaFuncCall",        s:teal1,   "NONE", "NONE")
+  highlight! link luaOperator NebulaOperator
+  highlight! link luaSymbolOperator NebulaOperator
+  highlight! link luaFunction NebulaFunction
+  highlight! link luaFunc NebulaFunction
+  highlight! link luaFuncCall NebulaFunction
   highlight! link luaFuncArgName NebulaParameter
   call s:hi("luaLocal",           s:amber0,  "NONE", "bold")
   call s:hi("luaSpecialValue",    s:olive1,  "NONE", "bold")
-  call s:hi("luaConstant",        s:olive0,  "NONE", "NONE")
-  call s:hi("luaNumber",          s:olive0,  "NONE", "NONE")
-  call s:hi("luaString",          s:jade0,   "NONE", "NONE")
-  call s:hi("luaStringLong",      s:jade0,   "NONE", "NONE")
+  highlight! link luaConstant NebulaConstant
+  highlight! link luaNumber NebulaConstant
+  highlight! link luaString NebulaString
+  highlight! link luaStringLong NebulaString
   call s:hi("luaTable",           s:var0,    "NONE", "NONE")
   call s:hi("luaBraces",          s:fg1,     "NONE", "NONE")
   call s:hi("luaParen",           s:fg1,     "NONE", "NONE")
@@ -1027,7 +1038,7 @@ endif
   call s:hi("luaCommentTodo",     s:amber1,  s:bg2,  "bold,italic")
 
   " ── SCSS ────────────────────────────────────────────────────
-  call s:hi("scssVariable",       s:var0,    "NONE", "NONE")
+  highlight! link scssVariable NebulaVariable
   call s:hi("scssVariableValue",  s:fg0,     "NONE", "NONE")
   call s:hi("scssVariableAssignment", s:sienna0, "NONE", "NONE")
   call s:hi("scssMixinName",      s:teal1,   "NONE", "bold")
@@ -1040,14 +1051,14 @@ endif
   call s:hi("scssEachWord",       s:amber1,  "NONE", "bold")
   call s:hi("scssForWord",        s:amber1,  "NONE", "bold")
   call s:hi("scssWhileWord",      s:amber1,  "NONE", "bold")
-  call s:hi("scssFunctionName",   s:teal1,   "NONE", "NONE")
+  highlight! link scssFunctionName NebulaFunction
   call s:hi("scssFunction",       s:amber1,  "NONE", "bold")
   call s:hi("scssSelector",       s:amber0,  "NONE", "NONE")
   call s:hi("scssSelectorName",   s:amber0,  "NONE", "NONE")
   call s:hi("scssAttribute",      s:jade0,   "NONE", "NONE")
   call s:hi("scssProperty",       s:jade0,   "NONE", "NONE")
-  call s:hi("scssString",         s:jade0,   "NONE", "NONE")
-  call s:hi("scssNumber",         s:olive0,  "NONE", "NONE")
+  highlight! link scssString NebulaString
+  highlight! link scssNumber NebulaConstant
   call s:hi("scssBoolean",        s:olive1,  "NONE", "bold")
   call s:hi("scssNull",           s:olive1,  "NONE", "bold")
   call s:hi("scssUnit",           s:sienna1, "NONE", "NONE")
@@ -1057,7 +1068,7 @@ endif
   call s:hi("scssInterpolation",  s:sienna1, "NONE", "bold")
   call s:hi("scssMap",            s:fg1,     "NONE", "NONE")
   call s:hi("scssMapKey",         s:teal0,   "NONE", "NONE")
-  call s:hi("scssOperator",       s:sienna0, "NONE", "NONE")
+  highlight! link scssOperator NebulaOperator
   call s:hi("scssPlaceholder",    s:sienna1, "NONE", "italic")
   call s:hi("scssTodo",           s:amber1,  s:bg2,  "bold,italic")
 
@@ -1087,11 +1098,11 @@ endif
   call s:hi("racketDefine",       s:amber0,  "NONE", "bold")
   call s:hi("racketLet",          s:amber0,  "NONE", "bold")
   call s:hi("racketLambda",       s:teal0,   "NONE", "bold")
-  call s:hi("racketIdentifier",   s:var0,    "NONE", "NONE")
-  call s:hi("racketString",       s:jade0,   "NONE", "NONE")
-  call s:hi("racketCharacter",    s:jade0,   "NONE", "NONE")
-  call s:hi("racketNumber",       s:olive0,  "NONE", "NONE")
-  call s:hi("racketFloat",        s:olive0,  "NONE", "NONE")
+  highlight! link racketIdentifier NebulaVariable
+  highlight! link racketString NebulaString
+  highlight! link racketCharacter NebulaString
+  highlight! link racketNumber NebulaConstant
+  highlight! link racketFloat NebulaConstant
   call s:hi("racketBoolean",      s:olive1,  "NONE", "bold")
   call s:hi("racketSymbol",       s:teal0,   "NONE", "NONE")
   call s:hi("racketParen",        s:fg2,     "NONE", "NONE")
@@ -1103,7 +1114,7 @@ endif
   call s:hi("racketContract",     s:jade1,   "NONE", "NONE")
   call s:hi("racketStruct",       s:jade1,   "NONE", "bold")
   call s:hi("racketTypeAnnot",    s:jade1,   "NONE", "italic")
-  call s:hi("racketOperator",     s:sienna0, "NONE", "NONE")
+  highlight! link racketOperator NebulaOperator
   hi link racketQuote             schemeQuote
   hi link racketQuoted            schemeQuoted
 
@@ -1111,185 +1122,200 @@ endif
   " These extend the base sqlKeyword groups already defined
   " DB2
   call s:hi("sqlDb2Statement",    s:amber1,  "NONE", "bold")
-  call s:hi("sqlDb2Type",         s:jade1,   "NONE", "NONE")
+  highlight! link sqlDb2Type NebulaType
   call s:hi("sqlDb2Special",      s:sienna1, "NONE", "NONE")
   call s:hi("sqlDb2Keyword",      s:amber1,  "NONE", "bold")
   call s:hi("sqlDb2Register",     s:var0,    "NONE", "italic")
   " MySQL
   call s:hi("mysqlKeyword",       s:amber1,  "NONE", "bold")
   call s:hi("mysqlStatement",     s:amber1,  "NONE", "bold")
-  call s:hi("mysqlType",          s:jade1,   "NONE", "NONE")
-  call s:hi("mysqlVariable",      s:var0,    "NONE", "NONE")
-  call s:hi("mysqlString",        s:jade0,   "NONE", "NONE")
-  call s:hi("mysqlNumber",        s:olive0,  "NONE", "NONE")
+  highlight! link mysqlType NebulaType
+  highlight! link mysqlVariable NebulaVariable
+  highlight! link mysqlString NebulaString
+  highlight! link mysqlNumber NebulaConstant
   call s:hi("mysqlComment",       s:fg2,     "NONE", "italic")
-  call s:hi("mysqlOperator",      s:sienna0, "NONE", "NONE")
+  highlight! link mysqlOperator NebulaOperator
   call s:hi("mysqlSpecial",       s:sienna1, "NONE", "NONE")
-  call s:hi("mysqlFunction",      s:teal1,   "NONE", "NONE")
+  highlight! link mysqlFunction NebulaFunction
   " PostgreSQL
   call s:hi("plpgsqlKeyword",     s:amber1,  "NONE", "bold")
-  call s:hi("plpgsqlType",        s:jade1,   "NONE", "NONE")
-  call s:hi("plpgsqlVariable",    s:var0,    "NONE", "NONE")
-  call s:hi("plpgsqlString",      s:jade0,   "NONE", "NONE")
-  call s:hi("plpgsqlNumber",      s:olive0,  "NONE", "NONE")
+  highlight! link plpgsqlType NebulaType
+  highlight! link plpgsqlVariable NebulaVariable
+  highlight! link plpgsqlString NebulaString
+  highlight! link plpgsqlNumber NebulaConstant
   call s:hi("plpgsqlComment",     s:fg2,     "NONE", "italic")
-  call s:hi("plpgsqlOperator",    s:sienna0, "NONE", "NONE")
-  call s:hi("plpgsqlFunction",    s:teal1,   "NONE", "NONE")
+  highlight! link plpgsqlOperator NebulaOperator
+  highlight! link plpgsqlFunction NebulaFunction
   call s:hi("plpgsqlException",   s:rose0,   "NONE", "bold")
 
   " ── Delphi / Pascal extended ─────────────────────────────────
   call s:hi("delphiKeyword",      s:amber1,  "NONE", "bold")
-  call s:hi("delphiType",         s:jade1,   "NONE", "NONE")
+  highlight! link delphiType NebulaType
   call s:hi("delphiClass",        s:jade1,   "NONE", "bold")
   call s:hi("delphiInterface",    s:teal0,   "NONE", "bold")
-  call s:hi("delphiVariable",     s:var0,    "NONE", "NONE")
+  highlight! link delphiVariable NebulaVariable
   call s:hi("delphiProperty",     s:teal1,   "NONE", "NONE")
   call s:hi("delphiDirective",    s:sienna1, "NONE", "italic")
-  call s:hi("delphiString",       s:jade0,   "NONE", "NONE")
-  call s:hi("delphiNumber",       s:olive0,  "NONE", "NONE")
-  call s:hi("delphiFloat",        s:olive0,  "NONE", "NONE")
-  call s:hi("delphiOperator",     s:sienna0, "NONE", "NONE")
+  highlight! link delphiString NebulaString
+  highlight! link delphiNumber NebulaConstant
+  highlight! link delphiFloat NebulaConstant
+  highlight! link delphiOperator NebulaOperator
   call s:hi("delphiComment",      s:fg2,     "NONE", "italic")
   call s:hi("delphiDocComment",   s:fg2,     "NONE", "italic")
   call s:hi("delphiException",    s:rose0,   "NONE", "bold")
-  call s:hi("delphiFunction",     s:teal1,   "NONE", "NONE")
+  highlight! link delphiFunction NebulaFunction
   hi link delphiProcedure         delphiFunction
 
   " ── Update variable roles in typed languages ─────────────────
   " C / C++ — variables distinct from types
-  call s:hi("cVarDecl",           s:var0,    "NONE", "NONE")
+  highlight! link cVarDecl NebulaVariable
   highlight! link cParameter NebulaParameter
-  call s:hi("cppVarDecl",         s:var0,    "NONE", "NONE")
+  highlight! link cppVarDecl NebulaVariable
   highlight! link cppParameter NebulaParameter
   call s:hi("cppAttribute",       s:sienna1, "NONE", "italic")
 
   " Java — variables distinct from types
-  call s:hi("javaVariableDef",    s:var0,    "NONE", "NONE")
+  highlight! link javaVariableDef NebulaVariable
   highlight! link javaParam NebulaParameter
   call s:hi("javaField",          s:var0,    "NONE", "NONE")
 
   " Rust — variables distinct from types
-  call s:hi("rustLetBinding",     s:var0,    "NONE", "NONE")
-  call s:hi("rustPatBinding",     s:var0,    "NONE", "NONE")
+  highlight! link rustLetBinding NebulaVariable
+  highlight! link rustPatBinding NebulaVariable
   highlight! link rustFuncArg NebulaParameter
 
   " Go — variables distinct from types
-  call s:hi("goVar",              s:var0,    "NONE", "NONE")
+  highlight! link goVar NebulaVariable
   highlight! link goParamName NebulaParameter
 
   " Python — variables distinct from types
   highlight! link pythonParam NebulaParameter
 
   " PHP — variables distinct from types
-  call s:hi("phpMemberVar",       s:var0,    "NONE", "NONE")
+  highlight! link phpMemberVar NebulaVariable
 
   " TypeScript — explicit param and variable distinction
   highlight! link typescriptParam NebulaParameter
 
   " Lua — explicit variable and member distinction
-  call s:hi("luaLocalVar",        s:var0,    "NONE", "NONE")
+  highlight! link luaLocalVar NebulaVariable
   call s:hi("luaGlobal",          s:teal0,   "NONE", "NONE")
   call s:hi("luaDot",             s:fg2,     "NONE", "NONE")
 
   " Heuristic fallback groups for sparse legacy syntax engines.
-  call s:hi("NebulaHeuristicCall",         s:teal1,   "NONE", "NONE")
-  call s:hi("NebulaHeuristicVar",          s:var0,    "NONE", "NONE")
+  highlight! link NebulaHeuristicCall NebulaFunction
+  highlight! link NebulaHeuristicVar NebulaVariable
   call s:hi("NebulaHeuristicSymbol",       s:sienna1, "NONE", "NONE")
   call s:hi("NebulaHeuristicKeywordGuard", s:amber1,  "NONE", "bold")
 
   " ── Tree-sitter captures (Neovim) ───────────────────────────
   if has("nvim")
+    " LSP semantic token types, with language-specific fallback via Neovim.
+    highlight! link @lsp.type.parameter NebulaParameter
+    highlight! link @lsp.type.property NebulaMember
+    highlight! link @lsp.type.variable NebulaVariable
+    highlight! link @lsp.type.function NebulaFunction
+    highlight! link @lsp.type.method NebulaFunction
+    highlight! link @lsp.type.type NebulaType
+    highlight! link @lsp.type.class NebulaType
+    highlight! link @lsp.type.struct NebulaType
+    highlight! link @lsp.type.interface NebulaType
+    highlight! link @lsp.type.typeParameter NebulaType
+    highlight! link @lsp.type.decorator NebulaDecorator
+    highlight! link @lsp.type.operator NebulaOperator
+    highlight! link @lsp.type.enumMember NebulaConstant
+    highlight! link @attribute NebulaDecorator
     " Generic capture defaults
-    call s:hi("@variable",              s:var0,    "NONE", "NONE")
+    highlight! link @variable NebulaVariable
     highlight! link @variable.parameter NebulaParameter
-    call s:hi("@variable.member",       s:teal0,   "NONE", "NONE")
-    call s:hi("@property",              s:teal0,   "NONE", "NONE")
-    call s:hi("@function",              s:teal1,   "NONE", "NONE")
-    call s:hi("@function.call",         s:teal1,   "NONE", "NONE")
-    call s:hi("@method",                s:teal1,   "NONE", "NONE")
-    call s:hi("@method.call",           s:teal1,   "NONE", "NONE")
-    call s:hi("@function.method",       s:teal1,   "NONE", "NONE")
-    call s:hi("@function.method.call",  s:teal1,   "NONE", "NONE")
-    call s:hi("@operator",              s:sienna0, "NONE", "NONE")
+    highlight! link @variable.member NebulaMember
+    highlight! link @property NebulaMember
+    highlight! link @function NebulaFunction
+    highlight! link @function.call NebulaFunction
+    highlight! link @method NebulaFunction
+    highlight! link @method.call NebulaFunction
+    highlight! link @function.method NebulaFunction
+    highlight! link @function.method.call NebulaFunction
+    highlight! link @operator NebulaOperator
     call s:hi("@keyword",               s:amber1,  "NONE", "bold")
-    call s:hi("@type",                  s:jade1,   "NONE", "NONE")
-    call s:hi("@string",                s:jade0,   "NONE", "NONE")
-    call s:hi("@number",                s:olive0,  "NONE", "NONE")
+    highlight! link @type NebulaType
+    highlight! link @string NebulaString
+    highlight! link @number NebulaConstant
     call s:hi("@boolean",               s:olive1,  "NONE", "bold")
-    call s:hi("@type.builtin",          s:jade1,   "NONE", "NONE")
+    highlight! link @type.builtin NebulaType
     call s:hi("@punctuation.delimiter", s:sienna1, "NONE", "NONE")
     call s:hi("@punctuation.bracket",   s:fg1,     "NONE", "NONE")
     call s:hi("@punctuation.special",   s:sienna1, "NONE", "NONE")
 
     " JavaScript and TypeScript specific overrides
-    call s:hi("@variable.javascript",              s:var0,    "NONE", "NONE")
+    highlight! link @variable.javascript NebulaVariable
     highlight! link @variable.parameter.javascript NebulaParameter
-    call s:hi("@variable.member.javascript",       s:teal0,   "NONE", "NONE")
-    call s:hi("@function.javascript",              s:teal1,   "NONE", "NONE")
-    call s:hi("@function.call.javascript",         s:teal1,   "NONE", "NONE")
-    call s:hi("@operator.javascript",              s:sienna0, "NONE", "NONE")
-    call s:hi("@type.javascript",                  s:jade1,   "NONE", "NONE")
-    call s:hi("@type.builtin.javascript",          s:jade1,   "NONE", "NONE")
-    call s:hi("@variable.typescript",              s:var0,    "NONE", "NONE")
+    highlight! link @variable.member.javascript NebulaMember
+    highlight! link @function.javascript NebulaFunction
+    highlight! link @function.call.javascript NebulaFunction
+    highlight! link @operator.javascript NebulaOperator
+    highlight! link @type.javascript NebulaType
+    highlight! link @type.builtin.javascript NebulaType
+    highlight! link @variable.typescript NebulaVariable
     highlight! link @variable.parameter.typescript NebulaParameter
-    call s:hi("@variable.member.typescript",       s:teal0,   "NONE", "NONE")
-    call s:hi("@function.typescript",              s:teal1,   "NONE", "NONE")
-    call s:hi("@function.call.typescript",         s:teal1,   "NONE", "NONE")
-    call s:hi("@operator.typescript",              s:sienna0, "NONE", "NONE")
-    call s:hi("@type.typescript",                  s:jade1,   "NONE", "NONE")
-    call s:hi("@type.builtin.typescript",          s:jade1,   "NONE", "NONE")
-    call s:hi("@variable.tsx",                     s:var0,    "NONE", "NONE")
-    call s:hi("@function.tsx",                     s:teal1,   "NONE", "NONE")
-    call s:hi("@operator.tsx",                     s:sienna0, "NONE", "NONE")
-    call s:hi("@type.tsx",                         s:jade1,   "NONE", "NONE")
-    call s:hi("@variable.jsx",                     s:var0,    "NONE", "NONE")
-    call s:hi("@function.jsx",                     s:teal1,   "NONE", "NONE")
-    call s:hi("@operator.jsx",                     s:sienna0, "NONE", "NONE")
-    call s:hi("@type.jsx",                         s:jade1,   "NONE", "NONE")
+    highlight! link @variable.member.typescript NebulaMember
+    highlight! link @function.typescript NebulaFunction
+    highlight! link @function.call.typescript NebulaFunction
+    highlight! link @operator.typescript NebulaOperator
+    highlight! link @type.typescript NebulaType
+    highlight! link @type.builtin.typescript NebulaType
+    highlight! link @variable.tsx NebulaVariable
+    highlight! link @function.tsx NebulaFunction
+    highlight! link @operator.tsx NebulaOperator
+    highlight! link @type.tsx NebulaType
+    highlight! link @variable.jsx NebulaVariable
+    highlight! link @function.jsx NebulaFunction
+    highlight! link @operator.jsx NebulaOperator
+    highlight! link @type.jsx NebulaType
 
     " C and C++ specific overrides
-    call s:hi("@variable.c",                       s:var0,    "NONE", "NONE")
+    highlight! link @variable.c NebulaVariable
     highlight! link @variable.parameter.c NebulaParameter
-    call s:hi("@property.c",                       s:teal0,   "NONE", "NONE")
-    call s:hi("@function.c",                       s:teal1,   "NONE", "NONE")
-    call s:hi("@function.call.c",                  s:teal1,   "NONE", "NONE")
-    call s:hi("@operator.c",                       s:sienna0, "NONE", "NONE")
-    call s:hi("@type.c",                           s:jade1,   "NONE", "NONE")
-    call s:hi("@type.builtin.c",                   s:jade1,   "NONE", "NONE")
-    call s:hi("@variable.cpp",                     s:var0,    "NONE", "NONE")
+    highlight! link @property.c NebulaMember
+    highlight! link @function.c NebulaFunction
+    highlight! link @function.call.c NebulaFunction
+    highlight! link @operator.c NebulaOperator
+    highlight! link @type.c NebulaType
+    highlight! link @type.builtin.c NebulaType
+    highlight! link @variable.cpp NebulaVariable
     highlight! link @variable.parameter.cpp NebulaParameter
-    call s:hi("@variable.member.cpp",              s:teal0,   "NONE", "NONE")
-    call s:hi("@property.cpp",                     s:teal0,   "NONE", "NONE")
-    call s:hi("@function.cpp",                     s:teal1,   "NONE", "NONE")
-    call s:hi("@function.call.cpp",                s:teal1,   "NONE", "NONE")
-    call s:hi("@method.cpp",                       s:teal1,   "NONE", "NONE")
-    call s:hi("@method.call.cpp",                  s:teal1,   "NONE", "NONE")
-    call s:hi("@operator.cpp",                     s:sienna0, "NONE", "NONE")
-    call s:hi("@type.cpp",                         s:jade1,   "NONE", "NONE")
-    call s:hi("@type.builtin.cpp",                 s:jade1,   "NONE", "NONE")
+    highlight! link @variable.member.cpp NebulaMember
+    highlight! link @property.cpp NebulaMember
+    highlight! link @function.cpp NebulaFunction
+    highlight! link @function.call.cpp NebulaFunction
+    highlight! link @method.cpp NebulaFunction
+    highlight! link @method.call.cpp NebulaFunction
+    highlight! link @operator.cpp NebulaOperator
+    highlight! link @type.cpp NebulaType
+    highlight! link @type.builtin.cpp NebulaType
 
     " Java specific overrides
-    call s:hi("@variable.java",                    s:var0,    "NONE", "NONE")
+    highlight! link @variable.java NebulaVariable
     highlight! link @variable.parameter.java NebulaParameter
-    call s:hi("@variable.member.java",             s:teal0,   "NONE", "NONE")
-    call s:hi("@property.java",                    s:teal0,   "NONE", "NONE")
-    call s:hi("@function.java",                    s:teal1,   "NONE", "NONE")
-    call s:hi("@function.call.java",               s:teal1,   "NONE", "NONE")
-    call s:hi("@method.java",                      s:teal1,   "NONE", "NONE")
-    call s:hi("@method.call.java",                 s:teal1,   "NONE", "NONE")
-    call s:hi("@operator.java",                    s:sienna0, "NONE", "NONE")
-    call s:hi("@type.java",                        s:jade1,   "NONE", "NONE")
-    call s:hi("@type.builtin.java",                s:jade1,   "NONE", "NONE")
+    highlight! link @variable.member.java NebulaMember
+    highlight! link @property.java NebulaMember
+    highlight! link @function.java NebulaFunction
+    highlight! link @function.call.java NebulaFunction
+    highlight! link @method.java NebulaFunction
+    highlight! link @method.call.java NebulaFunction
+    highlight! link @operator.java NebulaOperator
+    highlight! link @type.java NebulaType
+    highlight! link @type.builtin.java NebulaType
 
     " Lua specific overrides
-    call s:hi("@variable.lua",                     s:var0,    "NONE", "NONE")
+    highlight! link @variable.lua NebulaVariable
     highlight! link @variable.parameter.lua NebulaParameter
-    call s:hi("@variable.member.lua",              s:teal0,   "NONE", "NONE")
-    call s:hi("@function.lua",                     s:teal1,   "NONE", "NONE")
-    call s:hi("@function.call.lua",                s:teal1,   "NONE", "NONE")
-    call s:hi("@operator.lua",                     s:sienna0, "NONE", "NONE")
-    call s:hi("@type.lua",                         s:jade1,   "NONE", "NONE")
-    call s:hi("@type.builtin.lua",                 s:jade1,   "NONE", "NONE")
+    highlight! link @variable.member.lua NebulaMember
+    highlight! link @function.lua NebulaFunction
+    highlight! link @function.call.lua NebulaFunction
+    highlight! link @operator.lua NebulaOperator
+    highlight! link @type.lua NebulaType
+    highlight! link @type.builtin.lua NebulaType
   endif
 
 augroup nebula_drift_omega_heuristics
