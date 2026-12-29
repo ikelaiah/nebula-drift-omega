@@ -7,17 +7,13 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
       - name: Install editors
         run: |
           sudo apt-get update
           sudo apt-get install -y vim-gtk3 neovim xvfb xauth
-      - name: Check palette contrast
-        run: python3 tests/contrast.py
-      - name: Test Vim
-        run: vim -Nu NONE -n -i NONE -es -V1 -S tests/smoke.vim
-      - name: Verify Vim help tags
-        run: vim -Nu NONE -n -i NONE -es -V1 -S tests/help.vim
       - name: Test GVim on a virtual display
         run: timeout 60 xvfb-run -a gvim -f -Nu NONE -U NONE -n -i NONE -c 'set nomore shortmess+=F' -c "if !has('gui_running') | cquit | endif" -S tests/smoke.vim
       - name: Test Neovim
@@ -29,19 +25,17 @@ jobs:
           echo 'b2f91117be5b5ea39edd7297156dc2a4a8df4add6c95a90809a8df19e7ab6f52  nvim.tar.gz' | sha256sum -c -
           tar xzf nvim.tar.gz
           echo "$RUNNER_TEMP/nvim-linux-x86_64/bin" >> "$GITHUB_PATH"
+      - name: Run the shared editor baseline
+        run: python3 tests/check.py
       - name: Check syntax, Tree-sitter and LSP tokens
         run: nvim --headless -u NONE -n -i NONE -l tests/tokens.lua
-      - name: Test completion text on normal and selected rows
-        run: nvim --headless -u NONE -i NONE -l tests/completion.lua
-      - name: Check all four terminal presets
-        run: nvim --headless -u NONE -i NONE -l tests/terminal.lua
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: nvim-mini/mini.nvim
           ref: 94cae4660a8b2d95dbbd56e1fbc6fcfa2716d152
           path: .deps/mini
           persist-credentials: false
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: lewis6991/gitsigns.nvim
           ref: 7010000889bfb6c26065e0b0f7f1e6aa9163edd9
@@ -88,15 +82,12 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.12'
-      - name: Check palette contrast and terminal configuration formats
-        run: |
-          python tests/contrast.py
-          python tests/integration/terminals.py
-        shell: bash
       - name: Install official Neovim 0.11.5 archive
         env:
           ARCHIVE: ${{ matrix.archive }}
@@ -112,11 +103,82 @@ jobs:
           shutil.unpack_archive(path, tmp)
           with open(os.environ['GITHUB_PATH'], 'a') as env:
               print(tmp / archive.split('.')[0] / 'bin', file=env)
-      - name: Exercise both styles, help, terminal restoration and completion menus
+      - name: Run the shared Neovim baseline
+        env:
+          PYTHONUTF8: '1'
+        run: python tests/check.py --nvim-only
+
+  package:
+    needs: [test, platforms]
+    if: github.event.deleted != true
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.build.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build and verify plugin
+        id: build
         shell: bash
         run: |
-          nvim --version
-          nvim --headless -u NONE -n -i NONE -S tests/smoke.vim
-          nvim --headless -u NONE -n -i NONE -S tests/help.vim
-          nvim --headless -u NONE -n -i NONE -l tests/terminal.lua
-          nvim --headless -u NONE -n -i NONE -l tests/completion.lua
+          version=preview
+          number='(0|[1-9][0-9]*)'
+          if [[ $GITHUB_REF =~ ^refs/tags/v$number\.$number\.$number$ ]]; then
+            version=$GITHUB_REF_NAME
+            echo "version=$version" >> "$GITHUB_OUTPUT"
+          fi
+
+          mkdir dist
+          archive="nebula-drift-omega-$version.zip"
+          git archive --format=zip -o "dist/$archive" HEAD colors lua doc LICENSE
+          unzip -q "dist/$archive" -d "$RUNNER_TEMP/plugin"
+          diff -r colors "$RUNNER_TEMP/plugin/colors"
+          diff -r lua "$RUNNER_TEMP/plugin/lua"
+          diff -r doc "$RUNNER_TEMP/plugin/doc"
+          cmp LICENSE "$RUNNER_TEMP/plugin/LICENSE"
+          cp colors/nebula-drift-omega.vim dist/
+          profiles="omega-terminals-$version.zip"
+          git archive --format=zip -o "dist/$profiles" HEAD terminal LICENSE
+          unzip -q "dist/$profiles" -d "$RUNNER_TEMP/profiles"
+          diff -r terminal "$RUNNER_TEMP/profiles/terminal"
+          cmp LICENSE "$RUNNER_TEMP/profiles/LICENSE"
+          cd dist
+          sha256sum nebula-drift-omega.vim "$archive" "$profiles" > SHA256SUMS
+          sha256sum --check SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: plugin
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: package
+    if: github.event_name == 'push' && github.ref_type == 'tag' && needs.package.outputs.version != ''
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    concurrency: release-${{ github.ref }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: plugin
+      - name: Publish verified files to GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.package.outputs.version }}
+        run: |
+          sha256sum --check SHA256SUMS
+          test "$(gh api "repos/$GH_REPO/commits/refs/tags/$VERSION" --jq .sha)" = "$GITHUB_SHA"
+          gh release create "$VERSION" --verify-tag --generate-notes \
+            --title "Nebula Drift: Omega $VERSION" \
+            --notes 'Install the plugin ZIP or copy `nebula-drift-omega.vim` into your `colors/` directory. Activate with `:colorscheme nebula-drift-omega`. The separate terminal ZIP includes dark and light profiles for Git Bash (Mintty), Windows Terminal, Alacritty and kitty.' \
+            "nebula-drift-omega-$VERSION.zip" nebula-drift-omega.vim "omega-terminals-$VERSION.zip" SHA256SUMS
+
+  verify-release:
+    needs: publish
+    uses: ./.github/workflows/editors.yml
+    with:
+      release: ${{ github.ref_name }}

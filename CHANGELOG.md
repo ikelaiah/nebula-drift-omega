@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Added the shared engineering baseline, preview archives and verified tag releases.
+
 ## 1.5.0
 
 - Run Neovim checks on Windows, macOS and Linux and compare all four terminal preset formats.

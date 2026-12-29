@@ -291,6 +291,10 @@ The theme does not install either. Shared groups include `NebulaFunction`,
 
 ## Testing
 
+Follow the [shared engineering standard](ENGINEERING.md). Run
+`python3 tests/check.py` with Python 3.11+, Vim 9.1 and Neovim 0.11.5 for
+the local baseline. Use `--nvim-only` to skip Vim on Windows or macOS.
+
 Run these commands from the repository root with Python 3 and both editors installed.
 
 ```sh
@@ -356,6 +360,17 @@ The parser tests compile the locked Python and JavaScript grammars and use
 Neovim's bundled Lua parser alongside the existing C tests. The live server
 checks use clangd and rust-analyzer for function tokens and Pyright for an
 intentional type error. The smaller LSP fixture covers additional token kinds.
+
+## Publishing a release
+
+Push a stable version tag after CI passes. The [release workflow](.github/workflows/test.yml)
+packages the editor, help and Lualine theme in the plugin ZIP and all eight
+terminal presets in a separate ZIP. It also publishes the standalone Vim file
+and `SHA256SUMS`. Download all four assets and run `sha256sum --check SHA256SUMS`.
+
+The workflow downloads the published files, compares them with the tag and
+retests the extracted plugin. To repeat verification for a release using this
+format, run **Verify Omega in Vim and Neovim** from Actions with that tag.
 
 ## Inspiration
 
