@@ -1,5 +1,13 @@
 # 🦢 Nebula Drift: Omega — A Vim Colour Scheme
 
+> [!NOTE]
+> **Upgrading to Nebula Drift v2.0.0**
+> Omega and Rosette now share [one plugin](https://github.com/ikelaiah/nebula-drift).
+> Before removing this version, confirm you can access the [v2 release](https://github.com/ikelaiah/nebula-drift/releases/tag/v2.0.0).
+> Replace the individual plugin with `ikelaiah/nebula-drift`. Keep `colorscheme nebula-drift-omega` and your existing options. Omega terminal presets move from `terminal/` to `terminals/`.
+> See the [migration guide](https://github.com/ikelaiah/nebula-drift/blob/v2.0.0/MIGRATION.md).
+> To keep using v1, follow the instructions below and pin [v1.5.1](https://github.com/ikelaiah/nebula-drift-omega/releases/tag/v1.5.1).
+
 [![Theme checks](https://github.com/ikelaiah/nebula-drift-omega/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/ikelaiah/nebula-drift-omega/actions/workflows/test.yml)
 [![Latest release](https://img.shields.io/github/v/release/ikelaiah/nebula-drift-omega)](https://github.com/ikelaiah/nebula-drift-omega/releases/latest)
 [![MIT license](https://img.shields.io/badge/license-MIT-397b68)](LICENSE)
