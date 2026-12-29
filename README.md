@@ -332,6 +332,31 @@ loads them in Neovim and verifies highlight groups while switching palettes.
 Terminal checks validate preset contents against the editor colours. They
 do not launch the terminal emulators.
 
+### Platform and language server tests
+
+CI runs the Neovim smoke, help, terminal and completion tests on Windows,
+macOS and Linux. The Linux job also exercises Vim, GVim, plugins, reference
+screens and real language servers. The terminal configuration checks compare
+the four preset formats, including all 16 ANSI slots. They do not assess how
+a particular terminal or monitor renders those colours.
+
+To reproduce the extra Linux tests, use Python 3.11+, Neovim 0.11.5, Node.js
+with npm, a C compiler, clangd and rust-analyzer with a Rust toolchain.
+The servers inspect small temporary files. No project build is required.
+
+```sh
+python3 tests/integration/terminals.py
+npm ci --prefix tests/integration --ignore-scripts
+sh tests/integration/parsers.sh
+export PATH="$PWD/tests/integration/node_modules/.bin:$PATH"
+nvim --headless -u NONE -i NONE -l tests/integration/servers.lua
+```
+
+The parser tests compile the locked Python and JavaScript grammars and use
+Neovim's bundled Lua parser alongside the existing C tests. The live server
+checks use clangd and rust-analyzer for function tokens and Pyright for an
+intentional type error. The smaller LSP fixture covers additional token kinds.
+
 ## Inspiration
 
 The palette was extracted from imagery of the **Omega Nebula (M17 / Swan Nebula)**, a stellar

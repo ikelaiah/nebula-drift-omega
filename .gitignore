@@ -21,3 +21,4 @@ desktop.ini
 .vscode/
 .idea/
 /doc/tags
+/tests/integration/node_modules/

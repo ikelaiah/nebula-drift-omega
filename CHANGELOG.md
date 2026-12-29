@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.0
+
+- Run Neovim checks on Windows, macOS and Linux and compare all four terminal preset formats.
+- Test real C++ and Rust semantic tokens from clangd and rust-analyzer and Python diagnostics from Pyright on Linux.
+- Extend Tree-sitter coverage to Python, JavaScript and Lua alongside C.
+- Document how to run the new checks. The extra dependencies are for testing only.
+
 ## 1.4.0
 
 - Enable high contrast in either palette with `let g:nebula_drift_omega_high_contrast = 1`. Standard colours remain the default.

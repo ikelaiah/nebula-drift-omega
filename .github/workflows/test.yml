@@ -58,3 +58,65 @@ jobs:
         env:
           OMEGA_PLUGINS: ${{ runner.temp }}/omega-plugins
         run: sh tests/ecosystem.sh
+      - name: Install language servers and grammar sources
+        run: |
+          sudo apt-get install -y clangd
+          rustc --version
+          curl -fsSL --retry 3 https://github.com/rust-lang/rust-analyzer/releases/download/2025-06-23/rust-analyzer-x86_64-unknown-linux-gnu.gz -o "$RUNNER_TEMP/ra.gz"
+          echo "aa4cf9defcede931e465f441bcf14a2780aa5405cda3a38b6dbf6181c85484a2  $RUNNER_TEMP/ra.gz" | sha256sum -c -
+          gzip -dc "$RUNNER_TEMP/ra.gz" > "$RUNNER_TEMP/rust-analyzer"
+          chmod +x "$RUNNER_TEMP/rust-analyzer"
+          npm ci --prefix tests/integration --ignore-scripts --no-audit --no-fund
+      - name: Check Python, JavaScript and Lua Tree-sitter captures
+        run: sh tests/integration/parsers.sh
+      - name: Check live clangd, Pyright and rust-analyzer responses
+        run: |
+          export PATH="$RUNNER_TEMP:$PWD/tests/integration/node_modules/.bin:$PATH"
+          nvim --headless -u NONE -i NONE -l tests/integration/servers.lua
+
+  platforms:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2022
+            archive: nvim-win64.zip
+            sha: 718e731326e7759cf17bbbb33f38975707a2ac85642614686b818ef5fde38f48
+          - os: macos-15
+            archive: nvim-macos-arm64.tar.gz
+            sha: 79143d3b408f7034f90b7cf59af2276de09ef8a4c2f1a28e4c99581b249d3107
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check palette contrast and terminal configuration formats
+        run: |
+          python tests/contrast.py
+          python tests/integration/terminals.py
+        shell: bash
+      - name: Install official Neovim 0.11.5 archive
+        env:
+          ARCHIVE: ${{ matrix.archive }}
+          SHA: ${{ matrix.sha }}
+        shell: python
+        run: |
+          import hashlib, os, pathlib, shutil, urllib.request
+          archive = os.environ['ARCHIVE']
+          tmp = pathlib.Path(os.environ['RUNNER_TEMP'])
+          path = tmp / archive
+          urllib.request.urlretrieve('https://github.com/neovim/neovim/releases/download/v0.11.5/' + archive, path)
+          assert hashlib.sha256(path.read_bytes()).hexdigest() == os.environ['SHA']
+          shutil.unpack_archive(path, tmp)
+          with open(os.environ['GITHUB_PATH'], 'a') as env:
+              print(tmp / archive.split('.')[0] / 'bin', file=env)
+      - name: Exercise both styles, help, terminal restoration and completion menus
+        shell: bash
+        run: |
+          nvim --version
+          nvim --headless -u NONE -n -i NONE -S tests/smoke.vim
+          nvim --headless -u NONE -n -i NONE -S tests/help.vim
+          nvim --headless -u NONE -n -i NONE -l tests/terminal.lua
+          nvim --headless -u NONE -n -i NONE -l tests/completion.lua
