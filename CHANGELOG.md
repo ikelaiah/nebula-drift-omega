@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.1
+
+- Restore previous Neovim terminal colours when leaving Omega, including unset slots. Preserve changes made by users while the theme is active.
+- Improve native, nvim-cmp and blink.cmp menu text in both styles.
+- Test repeated theme switches and verify auxiliary completion text meets 4.5:1 contrast on normal and selected rows.
+
 ## 1.3.0
 
 - Add dark and light [Git Bash (Mintty) and Windows Terminal presets](https://github.com/ikelaiah/nebula-drift-omega/tree/v1.3.0/terminal) alongside Kitty and Alacritty.

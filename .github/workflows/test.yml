@@ -29,6 +29,8 @@ jobs:
           echo "$RUNNER_TEMP/nvim-linux-x86_64/bin" >> "$GITHUB_PATH"
       - name: Check syntax, Tree-sitter and LSP tokens
         run: nvim --headless -u NONE -n -i NONE -l tests/tokens.lua
+      - name: Test completion text on normal and selected rows
+        run: nvim --headless -u NONE -i NONE -l tests/completion.lua
       - name: Check all four terminal presets
         run: nvim --headless -u NONE -i NONE -l tests/terminal.lua
       - uses: actions/checkout@v4

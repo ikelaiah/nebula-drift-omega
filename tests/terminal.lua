@@ -1,5 +1,7 @@
 -- Export the same 16 slots that Neovim gives new terminal buffers.
 vim.opt.rtp:prepend('.')
+vim.g.terminal_color_1 = "#123456"
+vim.g.terminal_color_3 = nil
 local function check(path, lines)
   if vim.env.UPDATE_TERMINAL == '1' then
     assert(vim.fn.writefile(lines, path) == 0)
@@ -62,3 +64,14 @@ for _, style in ipairs({'dark', 'light'}) do
   check('terminal/kitty/omega-' .. style .. '.conf', kitty)
   check('terminal/alacritty/omega-' .. style .. '.toml', toml)
 end
+
+-- A reload must not replace the original snapshot with Omega's own palette.
+vim.g.terminal_color_5 = '#112233'
+vim.cmd.colorscheme('default')
+assert(vim.g.terminal_color_1 == '#123456')
+assert(vim.g.terminal_color_3 == nil)
+assert(vim.g.terminal_color_5 == '#112233')
+vim.cmd.colorscheme('nebula-drift-omega')
+vim.cmd.colorscheme('default')
+assert(vim.g.terminal_color_1 == '#123456')
+assert(vim.g.terminal_color_3 == nil)

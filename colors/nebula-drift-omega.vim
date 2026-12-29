@@ -101,6 +101,7 @@ if s:light
   let s:bg2     = "#eee4d2"
   let s:bg3     = "#d6e3df"
   let s:bg4     = "#c1d6d1"
+  let s:bgMenu = "#c7dfdb"
   let s:bg5     = "#adc7c2"
   let s:fg0     = "#152b30"
   let s:fg1     = "#394b49"
@@ -128,6 +129,7 @@ else
   let s:bg2     = "#162c32"
   let s:bg3     = "#1c3640"
   let s:bg4     = "#244048"
+  let s:bgMenu = "#244048"
   let s:bg5     = "#2c4c58"
 
   let s:fg0     = "#eedcb8"
@@ -189,7 +191,7 @@ endif
   call s:hi("TabLineSel",    s:fg0,     s:canvas,    "bold")
   call s:hi("WildMenu",      s:bg0,     s:amber0, "bold")
   call s:hi("Pmenu",         s:fg1,     s:bg2,    "NONE")
-  call s:hi("PmenuSel",      s:fg0,     s:bg4,    "bold")
+  call s:hi("PmenuSel",      s:fg0,     s:bgMenu,    "bold")
   call s:hi("PmenuSbar",     "NONE",    s:bg3,    "NONE")
   call s:hi("PmenuThumb",    "NONE",    s:fg3,    "NONE")
 
@@ -594,9 +596,10 @@ endif
   call s:hi("FloatBorder", s:teal1, s:bg2, "NONE")
   call s:hi("FloatTitle", s:amber1, s:bg2, "bold")
   highlight! link FloatFooter FloatBorder
-  highlight! link PmenuKind NebulaType
+  " Keep auxiliary text legible on both normal and selected popup rows.
+  call s:hi("PmenuKind", s:light ? "#005241" : "#76c2a0", "NONE", "NONE")
+  call s:hi("PmenuExtra", s:fg1, "NONE", "italic")
   highlight! link PmenuKindSel PmenuSel
-  highlight! link PmenuExtra Comment
   highlight! link PmenuExtraSel PmenuSel
   call s:hi("PmenuMatch", s:amber1, s:bg2, "bold")
   highlight! link PmenuMatchSel PmenuSel
@@ -661,21 +664,21 @@ endif
 
   " nvim-cmp and blink.cmp
   call s:hi("CmpItemAbbr", s:fg0, "NONE", "NONE")
-  call s:hi("CmpItemAbbrDeprecated", s:fg2, "NONE", "strikethrough")
+  call s:hi("CmpItemAbbrDeprecated", s:fg1, "NONE", "strikethrough")
   call s:hi("CmpItemAbbrMatch", s:amber1, "NONE", "bold")
   highlight! link CmpItemAbbrMatchFuzzy CmpItemAbbrMatch
-  highlight! link CmpItemMenu Comment
-  highlight! link CmpItemKind NebulaType
+  highlight! link CmpItemMenu PmenuExtra
+  highlight! link CmpItemKind PmenuKind
   highlight! link BlinkCmpMenu Pmenu
   highlight! link BlinkCmpMenuBorder FloatBorder
   highlight! link BlinkCmpMenuSelection PmenuSel
   highlight! link BlinkCmpLabel CmpItemAbbr
   highlight! link BlinkCmpLabelMatch CmpItemAbbrMatch
   highlight! link BlinkCmpLabelDeprecated CmpItemAbbrDeprecated
-  highlight! link BlinkCmpLabelDetail Comment
-  highlight! link BlinkCmpLabelDescription Comment
+  highlight! link BlinkCmpLabelDetail PmenuExtra
+  highlight! link BlinkCmpLabelDescription PmenuExtra
   highlight! link BlinkCmpKind CmpItemKind
-  highlight! link BlinkCmpSource Comment
+  highlight! link BlinkCmpSource PmenuExtra
   highlight! link BlinkCmpGhostText Comment
   highlight! link BlinkCmpDoc NormalFloat
   highlight! link BlinkCmpDocBorder FloatBorder
@@ -683,10 +686,10 @@ endif
   highlight! link BlinkCmpSignatureHelpBorder FloatBorder
   for [s:kind, s:target] in items({
         \ 'Function': 'NebulaFunction', 'Method': 'NebulaFunction', 'Constructor': 'NebulaFunction',
-        \ 'Variable': 'NebulaVariable', 'Field': 'NebulaMember', 'Property': 'NebulaMember',
-        \ 'Class': 'NebulaType', 'Interface': 'NebulaType', 'Struct': 'NebulaType',
-        \ 'Keyword': 'Keyword', 'Constant': 'NebulaConstant', 'Snippet': 'Special',
-        \ 'File': 'Directory', 'Folder': 'Directory', 'Operator': 'NebulaOperator'})
+        \ 'Variable': 'NebulaVariable', 'Field': 'PmenuKind', 'Property': 'PmenuKind',
+        \ 'Class': 'PmenuKind', 'Interface': 'PmenuKind', 'Struct': 'PmenuKind',
+        \ 'Keyword': 'Keyword', 'Constant': 'PmenuKind', 'Snippet': 'PmenuExtra',
+        \ 'File': 'PmenuKind', 'Folder': 'PmenuKind', 'Operator': 'PmenuExtra'})
     execute 'highlight! link CmpItemKind' . s:kind . ' ' . s:target
     execute 'highlight! link BlinkCmpKind' . s:kind . ' ' . s:target
   endfor
@@ -1471,10 +1474,30 @@ endif
 
 " Neovim terminal colours follow the active palette.
 if has('nvim')
+  " Preserve unset slots too. Do not overwrite edits made while Omega was active.
+  function! s:restore_terminal() abort
+    for i in range(16)
+      if get(g:, 'terminal_color_' . i, '') ==# s:terminal[i]
+        if has_key(s:saved_terminal, i)
+          let g:terminal_color_{i} = s:saved_terminal[i]
+        else
+          unlet g:terminal_color_{i}
+        endif
+      endif
+    endfor
+  endfunction
+  augroup nebula_drift_omega_terminal
+    autocmd!
+    autocmd ColorSchemePre * ++once call s:restore_terminal()
+  augroup END
+  let s:saved_terminal = {}
   let s:terminal = [s:bg0, s:rose0, s:jade0, s:amber0, s:teal0, s:sienna0,
         \ s:teal1, s:fg0, s:fg3, s:rose1, s:jade1, s:amber1, s:var0,
         \ s:sienna1, s:light ? '#007364' : '#4ec4a8', s:light ? '#0c1a1e' : '#f2e8d0']
   for s:i in range(16)
+    if exists('g:terminal_color_' . s:i)
+      let s:saved_terminal[s:i] = g:terminal_color_{s:i}
+    endif
     let g:terminal_color_{s:i} = s:terminal[s:i]
   endfor
 endif
