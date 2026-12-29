@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.0
+
+- Enable high contrast in either palette with `let g:nebula_drift_omega_high_contrast = 1`. Standard colours remain the default.
+- Check key syntax and diagnostic colours at 7:1 against the opaque high-contrast editor background.
+- Add `:help nebula-drift-omega`, colour override examples, repository badges and new nvim-tree, Lualine and Telescope screenshots.
+
 ## 1.3.1
 
 - Restore previous Neovim terminal colours when leaving Omega, including unset slots. Preserve changes made by users while the theme is active.

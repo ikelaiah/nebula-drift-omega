@@ -154,6 +154,29 @@ else
 
 endif
 
+" Increase contrast without changing the default palettes or popup surfaces.
+if get(g:, 'nebula_drift_omega_high_contrast', 0)
+  let s:bg0      = s:light ? '#ffffff' : '#050e11'
+  let s:fg0      = s:light ? '#071b20' : '#fff8e6'
+  let s:fg1      = s:light ? '#203637' : '#e5d4b3'
+  let s:fg2      = s:light ? '#524738' : '#b9ab94'
+  let s:fg3      = s:light ? '#675b48' : '#968c7d'
+  let s:amber0   = s:light ? '#6e3200' : '#f3ab4c'
+  let s:amber1   = s:light ? '#693900' : '#ffd06b'
+  let s:jade0    = s:light ? '#154b33' : '#80d6a9'
+  let s:jade1    = s:light ? '#004b40' : '#68c9ac'
+  let s:teal0    = s:light ? '#134666' : '#7fc2d2'
+  let s:teal1    = s:light ? '#004e5e' : '#96dfef'
+  let s:sienna0  = s:light ? '#792c14' : '#f3966d'
+  let s:sienna1  = s:light ? '#742707' : '#f5a676'
+  let s:var0     = s:light ? '#17395b' : '#c5dffb'
+  let s:olive0   = s:light ? '#424b11' : '#bbc972'
+  let s:olive1   = s:light ? '#464b00' : '#c6d685'
+  let s:rose0    = s:light ? '#871d28' : '#ff9382'
+  let s:rose1    = s:light ? '#831621' : '#ffaa98'
+  let s:gold0    = s:light ? '#683d00' : '#ffce6d'
+endif
+
   " Keep explicit popup, selection and cursor backgrounds for readability.
   let s:canvas = get(g:, 'nebula_drift_omega_transparent', 0) ? 'NONE' : s:bg0
 

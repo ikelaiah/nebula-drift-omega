@@ -1,0 +1,59 @@
+*nebula-drift-omega.txt*    Nebula Drift: Omega for Vim and Neovim
+
+                                                         *nebula-drift-omega*
+Use a GUI or a true-colour terminal with 'termguicolors'. Put the plugin on
+'runtimepath' and set your options before loading the colour scheme. >
+
+    set termguicolors
+    let g:nebula_drift_omega_style = 'dark'
+    colorscheme nebula-drift-omega
+<
+Options                                                *nebula-omega-options*
+
+                                                  *g:nebula_drift_omega_style*
+Use 'dark' (The Omega Void, default) or 'light' (The Stellar Dawn).
+Run :colorscheme nebula-drift-omega again after changing any option.
+
+                                          *g:nebula_drift_omega_high_contrast*
+Set to 1 to increase text contrast in either palette. Default 0. >
+
+    let g:nebula_drift_omega_high_contrast = 1
+    colorscheme nebula-drift-omega
+<
+                                            *g:nebula_drift_omega_transparent*
+Set to 1 to inherit the terminal background in the editor and gutters.
+Default 0. Contrast depends on the terminal background when enabled.
+
+                                      *g:nebula_drift_omega_heuristic_syntax*
+Set to 1 to add approximate assignment, call and punctuation matches for
+C, C++, Java, JavaScript and TypeScript. They may override built-in syntax.
+Default 0. Disable and reload to clear these matches.
+
+Custom colours                                          *nebula-omega-colors*
+
+Use |ColorScheme| to reapply personal styles whenever Omega loads. Define
+the autocommand before the initial :colorscheme command. >
+
+    augroup my_omega_colors
+      autocmd!
+      autocmd ColorScheme nebula-drift-omega highlight NebulaFunction
+            \ gui=bold cterm=bold
+    augroup END
+<
+Shared highlight groups include NebulaFunction, NebulaType, NebulaVariable,
+NebulaParameter, NebulaOperator, NebulaConstant, NebulaString, NebulaMember
+and NebulaDecorator. Use |:highlight| to inspect a group or |:hi-link| to
+link a language-specific group to a shared one. Choose colours that suit
+your current palette.
+
+Neovim                                                 *nebula-omega-neovim*
+
+Set options through vim.g before vim.cmd.colorscheme(). For Lualine, install
+the full plugin and load Omega before calling this Lua code: >lua
+
+    require('lualine').setup({options = {theme = 'nebula-drift-omega'}})
+<
+New terminal buffers use the active palette. Changing schemes restores
+previous ANSI slots unless you changed them manually while Omega was active.
+
+ vim:tw=78:ts=8:noet:ft=help:norl:

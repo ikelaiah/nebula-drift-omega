@@ -16,6 +16,8 @@ jobs:
         run: python3 tests/contrast.py
       - name: Test Vim
         run: vim -Nu NONE -n -i NONE -es -V1 -S tests/smoke.vim
+      - name: Verify Vim help tags
+        run: vim -Nu NONE -n -i NONE -es -V1 -S tests/help.vim
       - name: Test GVim on a virtual display
         run: timeout 60 xvfb-run -a gvim -f -Nu NONE -U NONE -n -i NONE -c 'set nomore shortmess+=F' -c "if !has('gui_running') | cquit | endif" -S tests/smoke.vim
       - name: Test Neovim

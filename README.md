@@ -1,5 +1,9 @@
 # 🦢 Nebula Drift: Omega — A Vim Colour Scheme
 
+[![Theme checks](https://github.com/ikelaiah/nebula-drift-omega/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/ikelaiah/nebula-drift-omega/actions/workflows/test.yml)
+[![Latest release](https://img.shields.io/github/v/release/ikelaiah/nebula-drift-omega)](https://github.com/ikelaiah/nebula-drift-omega/releases/latest)
+[![MIT license](https://img.shields.io/badge/license-MIT-397b68)](LICENSE)
+
 > *"The Omega Nebula (M17), a swan-shaped stellar nursery in Sagittarius, about 5,500 light-years away."*
 
 A Vim colour scheme drawn from the cosmic palette of the **Omega Nebula** (M17 / Swan Nebula).
@@ -20,7 +24,13 @@ Both palettes show the same [Python sample](samples/python.py#L10-L32) in Neovim
 
 ![Neovim showing StarSample with brown keywords and deep teal functions on a warm cream background](assets/stellar-dawn.png)
 
-[Switch between palettes](#configuration)
+[Switch between palettes](#configuration) · [High contrast](#high-contrast) · [Vim help](doc/nebula-drift-omega.txt)
+
+### Plugin gallery
+
+| nvim-tree and Lualine · Dark | Telescope and Lualine · Light |
+|---|---|
+| [![Python code beside the sample directory and a Lualine status line](assets/plugins-dark.png)](assets/plugins-dark.png) | [![Telescope file results with a C preview](assets/plugins-light.png)](assets/plugins-light.png) |
 
 <details>
 <summary>See C, Go, SQL and TypeScript in Neovim</summary>
@@ -133,6 +143,37 @@ colorscheme nebula-drift-omega
 ```
 
 In Lua, set `vim.g.nebula_drift_omega_style = 'light'` before the colourscheme call.
+
+### High contrast
+
+Enable this option before loading either style. In Lua use
+`vim.g.nebula_drift_omega_high_contrast = true`.
+
+```vim
+let g:nebula_drift_omega_high_contrast = 1
+colorscheme nebula-drift-omega
+```
+
+The default is off. Tests check key syntax and diagnostic colours at 7:1
+and line numbers at 4.5:1 against the opaque editor background. Transparency
+and custom colours change the effective contrast.
+
+### Custom colours
+
+Register overrides before loading the theme. This example changes the shared
+function colour whenever Omega loads, including after a palette switch.
+
+```vim
+augroup my_omega_colors
+  autocmd!
+  autocmd ColorScheme nebula-drift-omega execute 'highlight NebulaFunction guifg=' . (&background ==# 'dark' ? '#96dfef' : '#004e5e')
+augroup END
+colorscheme nebula-drift-omega
+```
+
+Run `:help nebula-drift-omega` for all options. For manual installations,
+copy the help file into your configuration's `doc/` directory and run
+`:helptags` with that directory as its argument.
 
 ### Transparent background
 

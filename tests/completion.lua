@@ -22,3 +22,24 @@ for _, style in ipairs({'dark', 'light'}) do
     end
   end
 end
+
+-- Measure resolved highlights, including links, and ensure opt-out resets them.
+for _, style in ipairs({'dark', 'light'}) do
+  vim.g.nebula_drift_omega_style = style
+  vim.cmd.colorscheme('nebula-drift-omega')
+  local original = luminance('Normal', 'bg')
+  vim.g.nebula_drift_omega_high_contrast = 1
+  vim.cmd.colorscheme('nebula-drift-omega')
+  local bg = luminance('Normal', 'bg')
+  assert(bg ~= original)
+  for _, group in ipairs({'Normal', 'Comment', 'Identifier', 'Function', 'Type',
+      'String', 'Keyword', 'Operator', 'Number', 'Boolean', 'Special', 'Directory',
+      'DiagnosticError', 'DiagnosticWarn', 'DiagnosticInfo', 'DiagnosticHint', 'LineNr'}) do
+    local fg = luminance(group, 'fg')
+    local ratio = math.max(fg,bg)/math.min(fg,bg)
+    assert(ratio >= (group == 'LineNr' and 4.5 or 7), style .. ' ' .. group .. ' ' .. ratio)
+  end
+  vim.g.nebula_drift_omega_high_contrast = 0
+  vim.cmd.colorscheme('nebula-drift-omega')
+  assert(luminance('Normal', 'bg') == original)
+end
